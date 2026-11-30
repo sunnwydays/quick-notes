@@ -38,6 +38,10 @@ button:disabled { opacity: .55; cursor: default; }
 .system-actions { display: flex; align-items: center; gap: .1rem; margin-inline-start: .6rem; }
 .week-nav { display: flex; align-items: center; gap: .15rem; }
 .week-nav h2 { margin-inline: .2rem; }
+/* Bigger week arrows: the tap target spills into the surrounding space, so nothing moves apart. */
+.week-nav .icon { position: relative; font-size: 1.6rem; line-height: .75; }
+.week-nav .icon::after { content: ''; position: absolute; inset: -10px; }
+#week-today { position: relative; z-index: 1; }
 #planner {
   display: grid; grid-template-rows: auto auto auto minmax(0, 1fr);
   height: 100dvh; padding: .4rem clamp(.4rem, 1vw, 1rem) max(.3rem, env(safe-area-inset-bottom));
