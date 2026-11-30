@@ -517,6 +517,9 @@ label.choice:has(input:checked) { border-color: #5b8aa6; background: #eef6fb; }
   .gap, .now-line { inset-inline-start: 2.6rem; }
   .day.selected { border-inline-end: 1px solid var(--line); display: block; grid-row: 1; overflow-y: auto; overscroll-behavior: contain; }
   .day.selected { touch-action: pan-y; }
+  /* The day's To do list stays in view while the timeline scrolls under it, so its tiles can be dragged to any time. */
+  .day.selected .shelf { position: sticky; top: var(--day-head, 0); z-index: 2; max-height: 30vh; overflow-y: auto; overscroll-behavior: contain; }
+  .day.selected .timeline { isolation: isolate; }
   .day-head h3 { font-size: 1.05rem; }
   /* The tab already names the day and shows its load. The header only shows for events, warnings or an open menu. */
   .day.selected .day-title:not(:has(.day-menu:not([hidden]))), .day.selected .day-workouts { display: none; }

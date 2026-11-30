@@ -2130,7 +2130,10 @@ function renderPlanner() {
   });
   $('week').replaceChildren(gutter, ...columns);
   renderMealConnectors($('week'), columns);
-  $('week').querySelector('.day.selected').scrollTop = scroll;
+  const selected = $('week').querySelector('.day.selected');
+  // The phone pins the To do list just under the header, which is often hidden (0 tall).
+  selected.style.setProperty('--day-head', `${selected.querySelector('.day-head').offsetHeight}px`);
+  selected.scrollTop = scroll;
   $('tray').querySelector('.tray-box').scrollTop = trayScroll;
   renderDropChoices();
   planSnap = snapshotPlan();
@@ -2194,7 +2197,8 @@ function scrollToNow() {
   const anchor = Math.min(now.getHours() * 60 + now.getMinutes(), current || Infinity) - 90;
   const minute = Math.max(anchor, Number(timeline.dataset.from));
   const perMinute = parseFloat(getComputedStyle(timeline).getPropertyValue('--minute-height')) || 1.45;
-  const head = timeline.closest('.day').querySelector('.day-head').offsetHeight;
+  // The header and the pinned To do list both cover the top of the day.
+  const head = scroller.querySelector('.day-head').offsetHeight + scroller.querySelector('.shelf').offsetHeight;
   const y = timeline.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
   scroller.scrollTop = Math.max(0, y + (minute - Number(timeline.dataset.from)) * perMinute - head);
 }
