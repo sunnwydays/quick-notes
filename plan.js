@@ -1722,7 +1722,7 @@ function courseHours(blocks) {
   return [...hours].sort(([a], [b]) => a.localeCompare(b));
 }
 
-function renderGoals(layouts, loads) {
+function renderGoals(layouts) {
   const blocks = layouts.flatMap((layout) => layout.blocks);
   const goals = plannerGoals();
   // Course work all counts toward one goal: the one most of it is filed under.
@@ -1752,16 +1752,13 @@ function renderGoals(layouts, loads) {
     return chip;
   });
   if (!items.length) items.push(element('span', 'muted', 'No Working on notes'));
-  const placed = loads.reduce((sum, load) => sum + load.placed, 0);
-  const usable = loads.reduce((sum, load) => sum + load.usable, 0);
-  const toggle = plannerButton(`Goals · ${hoursText(placed)} / ${hoursText(usable)} ${goalsOpen ? '▴' : '▾'}`, () => {
+  const toggle = plannerButton(`Goals ${goalsOpen ? '▴' : '▾'}`, () => {
     goalsOpen = !goalsOpen;
     renderPlanner();
   }, 'goals-toggle');
   toggle.setAttribute('aria-expanded', String(goalsOpen));
   $('goals').classList.toggle('open', goalsOpen);
   $('goals').replaceChildren(toggle, element('h3', '', 'Working on'), ...items);
-  $('week-load').textContent = `${hoursText(placed)} of ${hoursText(usable)} placed`;
   $('week-training').replaceChildren(...weekTraining(blocks).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes)}`)));
 }
 
@@ -2092,8 +2089,7 @@ function renderPlanner() {
   $('week-range').textContent = formatter.formatRange(monday, end);
   $('week-today').hidden = dayKey(monday) === dayKey(homeMonday());
   const layouts = plan.keys.map((key) => layoutDay(plan.days[key]));
-  const loads = layouts.map((layout, i) => dayLoad(plan.days[plan.keys[i]], layout.blocks));
-  renderGoals(layouts, loads);
+  renderGoals(layouts);
   const all = layouts.flatMap((layout) => layout.blocks);
   const wakes = plan.keys.map((key) => dayWake(plan.days[key]));
   const from = Math.floor(Math.min(PLAN_START, ...wakes, ...all.map((b) => b.start)) / 60) * 60;
