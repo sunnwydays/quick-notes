@@ -1936,7 +1936,9 @@ function renderDay(key, { blocks, bumped }, from, until, ghosts) {
   if (dayActions.children.length) head.append(dayActions);
   const shelf = element('div', 'shelf');
   shelf.dataset.shelf = '';
-  shelf.append(element('h4', 'shelf-title', 'To do'));
+  const shelfHead = element('div', 'shelf-head');
+  shelfHead.append(element('h4', 'shelf-title', 'To do'));
+  shelf.append(shelfHead);
   for (const block of day.blocks.filter((block) => block.shelf)) shelf.append(renderTile(block, key));
   for (const block of bumped) {
     const tile = renderTile(block, key);
@@ -1952,8 +1954,7 @@ function renderDay(key, { blocks, bumped }, from, until, ghosts) {
   const addUntimed = () => openBlockEditor({ fresh: true, block: planBlock(newId(), '') }, { date: key, shelf: true });
   const add = plannerButton('+', addUntimed, 'day-add');
   add.setAttribute('aria-label', `Add an untimed item for ${dayLabel(key)}`);
-  shelf.append(add);
-  shelf.classList.toggle('empty', shelf.querySelectorAll('.tile').length === 0);
+  shelfHead.append(add);
   shelf.addEventListener('click', (event) => {
     if (!event.target.closest('button')) addUntimed();
   });
