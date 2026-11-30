@@ -1761,7 +1761,7 @@ function renderGoals(layouts) {
   $('goals').replaceChildren(toggle, element('h3', '', 'Working on'), ...items);
   // Workouts still on a day's To do shelf count too, at their set length.
   const shelved = plan.keys.flatMap((key) => plan.days[key].blocks.filter((block) => block.shelf));
-  $('week-training').replaceChildren(...weekTraining([...blocks, ...shelved]).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes)}`)));
+  $('week-training').replaceChildren(...weekTraining([...blocks, ...shelved]).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes).replace(' ', '')}`)));
 }
 
 function renderTray() {
