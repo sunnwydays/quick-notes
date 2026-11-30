@@ -1759,7 +1759,9 @@ function renderGoals(layouts) {
   toggle.setAttribute('aria-expanded', String(goalsOpen));
   $('goals').classList.toggle('open', goalsOpen);
   $('goals').replaceChildren(toggle, element('h3', '', 'Working on'), ...items);
-  $('week-training').replaceChildren(...weekTraining(blocks).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes)}`)));
+  // Workouts still on a day's To do shelf count too, at their set length.
+  const shelved = plan.keys.flatMap((key) => plan.days[key].blocks.filter((block) => block.shelf));
+  $('week-training').replaceChildren(...weekTraining([...blocks, ...shelved]).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes)}`)));
 }
 
 function renderTray() {

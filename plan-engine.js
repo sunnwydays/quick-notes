@@ -813,13 +813,13 @@ const TRAINING_GROUPS = {
   Strength: ['Upper', 'Legs', 'Full body', 'Gym', 'Climb'],
 };
 
-// Minutes of timed workouts per group: [['Zone 2', 160], ['Strength', 180]], leaving out empty groups.
+// Minutes of workouts per group, untimed ones at their length: [['Zone 2', 160], ['Strength', 180]], leaving out empty groups.
 function weekTraining(blocks) {
   const totals = Object.keys(TRAINING_GROUPS).map((group) => [group, 0]);
   for (const block of blocks) {
     const name = workoutName(block.text);
     const entry = totals.find(([group]) => TRAINING_GROUPS[group].includes(name));
-    if (entry) entry[1] += Math.max(0, block.until - block.start);
+    if (entry) entry[1] += block.shelf ? block.duration ?? block.size ?? 0 : Math.max(0, block.until - block.start);
   }
   return totals.filter(([, minutes]) => minutes);
 }
