@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "plan.css"
+        ],
+        "createdAt": "2026-11-30T04:48:37.265Z",
+        "reason": "user confirmed: checked the planner and it's fine (pinned-block stripe)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-30T04:48:37.380Z",
+        "reason": "user confirmed: checked the planner and it's fine (tabular digits on time labels)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "plan.html"
+        ],
+        "createdAt": "2026-11-30T04:48:37.497Z",
+        "reason": "user confirmed: checked the planner and it's fine"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "plan.html"
+        ],
+        "createdAt": "2026-11-30T04:48:37.603Z",
+        "reason": "user confirmed: checked the planner and it's fine (drag zones)"
+      }
+    ]
+  }
+}
