@@ -170,7 +170,6 @@ button:disabled { opacity: .55; cursor: default; }
 .shelf-title { margin: 0; font-size: .8rem; color: #514d43; }
 .shelf-title:not(:last-child) { margin-bottom: .25rem; }
 .shelf .tile + .tile { margin-top: .25rem; }
-.day-add { padding: 0 .4rem; border-color: var(--line); border-bottom-width: 1px; color: var(--muted); }
 .timeline { position: relative; height: calc(var(--minutes) * var(--minute-height) + .5rem); }
 .meal-connectors {
   position: absolute; grid-area: 3 / 2 / 4 / -1; inset: 0;

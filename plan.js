@@ -1768,10 +1768,8 @@ function renderTray() {
   const tray = element('div', 'panel tray-box');
   tray.dataset.tray = '';
   const addItem = () => openBlockEditor({ fresh: true, block: planBlock(newId(), '') }, {});
-  const add = plannerButton('+', addItem, 'day-add');
-  add.setAttribute('aria-label', 'Add an item to To Do');
   const count = element('span', 'tray-count');
-  tray.append(element('h3', '', 'To Do'), count, add);
+  tray.append(element('h3', '', 'To Do'), count);
   tray.addEventListener('click', (event) => {
     if (event.target.closest('button, summary')) return;
     // A phone strip with items opens on a tap, and tapping the heading shuts it again.
