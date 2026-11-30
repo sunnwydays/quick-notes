@@ -248,7 +248,7 @@ button:disabled { opacity: .55; cursor: default; }
 }
 /* Suggestions: a dashed outline with a plus, clearly different from greyed-out late blocks. */
 .tile.ghost {
-  cursor: pointer; color: #245776; border: 1.5px dashed #5b8aa6;
+  cursor: pointer; color: color-mix(in srgb, #245776 65%, transparent); border: 1.5px dashed #5b8aa6;
   background: color-mix(in srgb, var(--tile-colour, #edf4fa) 25%, transparent);
 }
 .tile.ghost:hover { background: color-mix(in srgb, var(--tile-colour, #edf4fa) 80%, transparent); }
