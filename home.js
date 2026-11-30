@@ -100,10 +100,9 @@ window.addEventListener('resize', () => {
   if (!current) fitGlance();
 });
 
-// Scheduled to-dos are already taken care of, so only unscheduled ones show here.
+// Scheduled to-dos are already taken care of, so only ones still needing a time show here.
 function renderTodos() {
-  const scheduled = scheduledTodos();
-  const todos = entriesFor('Todo').filter((entry) => !scheduled.has(entry.id));
+  const todos = openTodos();
   const oldest = todos.length > glanceLines ? todos[todos.length - 1] : null;
   const shown = oldest ? [...todos.slice(0, glanceLines - 1), oldest] : todos;
   const box = $('home-todos');

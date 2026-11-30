@@ -312,12 +312,19 @@ function scheduledTodos(skipWeek = null) {
         const have = into.get(block.todoId);
         if (have && (past ? have.order >= order : have.order <= order)) continue;
         const dayName = key === today ? 'Today' : key === tomorrow ? 'Tomorrow' : key === yesterday ? 'Yesterday' : dayLabel(key);
-        into.set(block.todoId, { order, past, label: start == null ? dayName : `${dayName} · ${clock(start, true, true)}` });
+        // loose: in today's To do but not on the timeline yet.
+        const loose = key === today && start == null;
+        into.set(block.todoId, { order, past, loose, label: start == null ? dayName : `${dayName} · ${clock(start, true, true)}` });
       }
     }
   }
   for (const [id, slot] of gone) if (!ahead.has(id)) ahead.set(id, slot);
   return ahead;
+}
+
+// The to-dos that still need a time: unscheduled ones and today's loose ones.
+function openTodos(when = scheduledTodos()) {
+  return entriesFor('Todo').filter((entry) => when.get(entry.id)?.loose ?? !when.has(entry.id));
 }
 
 // The text an edit starts from. It's saved again as a new note today, so its

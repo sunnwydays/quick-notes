@@ -25,8 +25,7 @@ function renderRecent(cat) {
   const box = $('editor-recent');
   box.replaceChildren();
   // Scheduled to-dos are taken care of, so only the open ones show above the box.
-  const scheduled = cat === 'Todo' ? scheduledTodos() : new Map();
-  const entries = cat === AUTO ? latestNotes() : entriesFor(cat).filter((entry) => !scheduled.has(entry.id));
+  const entries = cat === AUTO ? latestNotes() : cat === 'Todo' ? openTodos() : entriesFor(cat);
   if (!entries.length) {
     const p = document.createElement('p');
     p.className = 'empty';

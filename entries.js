@@ -109,22 +109,26 @@ function appendEntries(list, cat, entries = entriesFor(cat), empty = 'No notes y
   for (const entry of entries) list.append(entryRow(entry, cat));
 }
 
-// Todo shows what still needs a slot first; to-dos on a planner day go under
-// Scheduled, soonest first, each with when it's on. Ones whose slot has already
-// gone by are taken as done and only show after Show all, latest first.
+// Todo shows what still needs a time first, including today's untimed To do;
+// other to-dos on a planner day go under Scheduled, soonest first, each with
+// when it's on. Ones whose slot has already gone by are taken as done and only
+// show after Show all, latest first.
 let showPastScheduled = false;
 
 function appendTodos(list) {
   const when = scheduledTodos();
-  const todos = entriesFor('Todo');
-  const open = todos.filter((entry) => !when.has(entry.id));
-  appendEntries(list, 'Todo', open, open.length < todos.length ? 'Everything is scheduled.' : 'No notes yet.');
+  const open = openTodos(when);
+  appendEntries(list, 'Todo', open, entriesFor('Todo').length ? 'Everything is scheduled.' : 'No notes yet.');
+  for (const row of list.querySelectorAll('.entry')) {
+    const slot = when.get(row.dataset.id);
+    if (slot) row.querySelector('.entry-body').append(textLine('todo-when', slot.label));
+  }
 }
 
 function appendScheduled(box) {
   const when = scheduledTodos();
   const order = (entry) => when.get(entry.id).order;
-  const all = entriesFor('Todo').filter((entry) => when.has(entry.id));
+  const all = entriesFor('Todo').filter((entry) => when.has(entry.id) && !when.get(entry.id).loose);
   const upcoming = all.filter((entry) => !when.get(entry.id).past).sort((a, b) => order(a).localeCompare(order(b)));
   const past = all.filter((entry) => when.get(entry.id).past).sort((a, b) => order(b).localeCompare(order(a)));
   if (!all.length) return;
