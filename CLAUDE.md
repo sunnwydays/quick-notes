@@ -18,7 +18,8 @@ See README.md for how the app works and how it deploys (every push to `main` goe
 
 When adding or renaming blocks in his schedule or planner, match how he names things:
 
-- Keep names short and plain: `Study 345`, `Cardio`, `Get haircut`, `Commute home`. Put detail in a short colon tail at most (`Workout: lower`, `Study 345: recurrences`), not a sentence.
+- Keep names short and plain: `Study 345`, `Cardio`, `Get haircut`, `Commute home`. Put detail in a short colon tail at most (`Study 345: recurrences`), not a sentence.
+- Workouts are named by the session alone: `Upper`, `Legs`, `Easy bike`, `Long run`. No `Workout:` prefix.
 - Capitalize the first letter. He types lowercase out of laziness, not by choice.
 - No `·` or `+` in names. He writes "and" (`Wash up and stretch`, `Shower and read`) and drops template extras (`Lunch + dishes + read` became `Lunch`).
 - Study blocks use the bare course number (`Study 311`); labs and assignments keep the course code (`ECE311 lab`, `ECE345 assignment`).
