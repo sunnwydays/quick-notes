@@ -1790,10 +1790,6 @@ function renderTray() {
   const placed = new Set([...Object.values(plan.days).flatMap((day) => day.blocks.map((block) => block.todoId)),
     ...scheduledTodos(plan.key).keys()]);
   const parked = new Set(plan.tray.map((block) => block.todoId));
-  const now = Date.now();
-  const todos = entriesFor('Todo');
-  const old = new Set(todos.filter((entry) => now - Date.parse(entry.createdAt) >= 5 * 86400000).map((entry) => entry.id));
-  const splitPrompt = (tile) => tile.append(element('span', 'split-prompt', '✂ Split into a first step'));
   for (const [category, section] of [['Todo', tray], [BACK_BURNER, someday]]) {
     const entries = entriesFor(category).filter((entry) => !parked.has(entry.id) && !placed.has(entry.id));
     if (!entries.length && (category !== 'Todo' || !plan.tray.length)) {
@@ -1807,7 +1803,6 @@ function renderTray() {
       tile.type = 'button';
       tile.style.setProperty('--tile-colour', blockColour({ text }));
       Object.assign(tile.dataset, { id: entry.id, source: category });
-      if (category === 'Todo' && old.has(entry.id)) splitPrompt(tile);
       addTick(tile);
       section.append(tile);
     }
@@ -1816,7 +1811,6 @@ function renderTray() {
     const tile = renderTile(block);
     tile.classList.add('tray-tile');
     tile.dataset.source = 'parked';
-    if (old.has(block.todoId)) splitPrompt(tile);
     addTick(tile);
     tray.append(tile);
   }
