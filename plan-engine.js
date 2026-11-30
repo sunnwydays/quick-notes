@@ -583,77 +583,6 @@ function nextDateKey(key) {
   return new Date(Date.parse(key) + 86400000).toISOString().slice(0, 10);
 }
 
-function ghostFits(day, key, tomorrow, examTomorrow, blocks, index, block) {
-  const next = blocks[index];
-  const work = blocks.filter(workBlock);
-  const kind = blockKind(block);
-  const project = work.find((item) => blockKind(item) === 'project');
-  const dinner = blocks.find((item) => blockKind(item) === 'meal' && item.start >= 16 * 60);
-  const dueTomorrow = (item) => item.deadline?.startsWith(tomorrow);
-  const first = work[0];
-  if (afterDeadline(key, block) || (day.workCap ?? Infinity) <= work.length) return false;
-  if (first && (dueTomorrow(block) ? block.start > first.start : dueTomorrow(first) && block.start < first.start)) return false;
-  if (kind === 'study' && project && block.start > project.start) return false;
-  if (kind === 'project' && (blockKind(next ?? {}) !== 'meal' ||
-    work.some((item) => item.start > block.start && blockKind(item) === 'study'))) return false;
-  if (kind === 'fun' && (!dinner || block.until > dinner.start)) return false;
-  const cutoff = day.noNewAfter ?? (examTomorrow ? 16 * 60 : Infinity);
-  if (kind === 'study' && block.until > cutoff && !/\b(recall|review|warm[- ]?up|revise|revision)\b/i.test(block.text)) return false;
-  const deep = (item) => ['high', 'must'].includes(item.tier);
-  return (!deep(block) || work.filter(deep).length < (day.deepCap ?? 4)) &&
-    dayLoad(day, [...blocks.slice(0, index), block, ...blocks.slice(index)]).ratio < .75;
-}
-
-function goalMinutes(blocks, goal) {
-  return blocks.filter((block) => block.goal === goal)
-    .reduce((sum, block) => sum + Math.max(0, block.until - block.start), 0);
-}
-
-function suggestGhosts(days, tray, budgets = {}, earliest = {}, layouts = {}) {
-  const keys = Object.keys(days).sort();
-  const stacks = Object.fromEntries(keys.map((key) => [key, [...(layouts[key] ?? layoutDay(days[key])).blocks]]));
-  const weekly = Object.values(stacks).flat();
-  const committed = new Set(Object.values(days).flatMap((day) => day.blocks.map((block) => block.todoId)).filter(Boolean));
-  const seen = new Set();
-  const ghosts = [];
-  for (const { key, shelf } of [true, false].flatMap((shelf) => keys.map((key) => ({ key, shelf })))) {
-    const day = days[key];
-    if (day.noGhosts || /recovery|social/i.test(day.template ?? '') || earliest[key] === Infinity) continue;
-    const stack = stacks[key];
-    const tomorrow = nextDateKey(key);
-    const examTomorrow = days[tomorrow]?.template === 'Exam / interview';
-    const candidates = shelf ? day.blocks.filter((block) => block.shelf) : tray.filter((block) => !committed.has(block.todoId));
-    candidates.sort((a, b) => Number(Boolean(b.deadline?.startsWith(tomorrow))) - Number(Boolean(a.deadline?.startsWith(tomorrow))));
-    for (const block of candidates) {
-      const identity = block.todoId ?? block.id;
-      if (seen.has(identity) || /^now\s*:/i.test(block.text ?? '') || !workBlock(block)) continue;
-      const weekday = new Date(key).getUTCDay();
-      if (!shelf && (weekday === 0 || weekday === 6) && block.tier !== 'must') continue;
-      const duration = blockDuration(block);
-      const budget = budgets[block.goal];
-      if (budget != null && goalMinutes(weekly, block.goal) + duration > budget * 60) continue;
-      const startOfDay = Math.max((planMinutes(day.wake) ?? PLAN_START) + (day.startOffset ?? 0), day.workStart ?? 0, earliest[key] ?? 0);
-      const adjacent = blockKind(block) === 'project';
-      for (let i = 0; i <= stack.length; i++) {
-        const prev = stack[i - 1];
-        const next = stack[i];
-        const beforeNext = adjacent && next ? next.start - duration - gapBetween(block, next) : 0;
-        const start = Math.max(startOfDay, prev ? prev.until + gapBetween(prev, block) : 0, beforeNext);
-        const until = start + duration;
-        if (until > Math.min(SCREENS_OFF, day.workEnd ?? SCREENS_OFF, (next?.start ?? Infinity) - gapBetween(block, next))) continue;
-        const timed = { ...block, start, until, shelf: false };
-        if (!ghostFits(day, key, tomorrow, examTomorrow, stack, i, timed)) continue;
-        stack.splice(i, 0, timed);
-        weekly.push(timed);
-        seen.add(identity);
-        ghosts.push({ key, block: timed, shelf });
-        break;
-      }
-    }
-  }
-  return ghosts;
-}
-
 function keepDayTimes(day, blocks, timed, bumped = []) {
   const order = new Map(timed.map((block, index) => [block.id, index]));
   const sorted = [...blocks].sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
@@ -825,6 +754,6 @@ function weekTraining(blocks) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin, suggestGhosts,
+  module.exports = { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin,
     parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining };
 }

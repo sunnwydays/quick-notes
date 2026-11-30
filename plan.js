@@ -24,7 +24,7 @@ const TEMPLATES = {
     anchors: [['12:20', 25, 'Free', 'free'], WIND_DOWN],
   },
   'Recovery / social': {
-    wake: '09:00', startOffset: 0, deepCap: 2, workCap: 2, noGhosts: true,
+    wake: '09:00', startOffset: 0, deepCap: 2, workCap: 2,
     hint: 'After a late night: up by 09:00, outside early, nap 25 minutes at most, usual bedtime. Two work blocks.',
     anchors: [['09:00', 30, 'Wake + breakfast'], ['09:30', 30, 'Walk outside · morning light'],
       ['11:30', 50, 'Lunch + dishes + read', 'meal'], ['12:20', 25, 'Free', 'free'], ['14:00', 25, 'Nap (25 min max)'],
@@ -1438,7 +1438,7 @@ function replaceTemplate(day, name, template, event) {
     ...day, template: name, wake: template?.wake || '07:00', startOffset: template?.startOffset,
     deepCap: template?.deepCap, workStart: template?.workStart, workCap: template?.workCap,
     workEnd: template?.workBeforeEvent ? eventAt - 30 : undefined,
-    noNewAfter: template?.noNewAfter, noGhosts: template?.noGhosts,
+    noNewAfter: template?.noNewAfter,
   }, pushApart(blocks), true) };
 }
 
@@ -1475,7 +1475,7 @@ function blockColour(block) {
   if (kind === 'study' || (!block.kind && STUDY_SUBJECT.test(text))) return '#cfc2f2';
   if (kind === 'routine' || kind === 'meal' || (!block.kind && routineCue.test(text))) return '#efd3b8';
   if (kind === 'free' || kind === 'buffer') return '#d6ecd0';
-  // Blocks without a goal get a real neutral, so they don't read as greyed out like ghosts or late blocks.
+  // Blocks without a goal get a real neutral, so they don't read as greyed out like late blocks.
   return '#dbe7f0';
 }
 
@@ -1549,20 +1549,6 @@ function carryNextAcrossWeeks(days, notes) {
     if (dirty) notes.push(plannerEntry(PLAN_WEEK, JSON.stringify({ key, value: revised }), entry));
   }
   return changed;
-}
-
-function acceptGhost({ key, block, shelf }) {
-  const day = plan.days[key];
-  const { blocks, bumped } = layoutDay(day);
-  const { start, until, ...fields } = block;
-  const placed = { ...fields, bumped: false, bumpedFrom: undefined, missedFrom: undefined };
-  const all = [...day.blocks.filter((item) => !shelf || item.id !== block.id), placed];
-  if (plan.tray.some((item) => item.id === block.id)) {
-    plan.tray = plan.tray.filter((item) => item.id !== block.id);
-    plan.trayDirty = true;
-  }
-  storeDay(key, keepDayTimes(day, all, [...blocks, { ...placed, start, until }].sort((a, b) => a.start - b.start), bumped));
-  markEdited(`Added ${block.text.length > 40 ? block.text.slice(0, 40) + '…' : block.text}.`);
 }
 
 function dayWarnings(key, day, blocks) {
@@ -1886,7 +1872,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeDayMenus();
 });
 
-function renderDay(key, { blocks, bumped }, from, until, ghosts) {
+function renderDay(key, { blocks, bumped }, from, until) {
   const date = keyDate(key);
   const day = plan.days[key];
   const column = element('article', 'day');
@@ -1977,15 +1963,6 @@ function renderDay(key, { blocks, bumped }, from, until, ghosts) {
       tile.dataset.meal = meal?.[0].toLowerCase() ?? 'other';
     }
     tile.classList.toggle('late', afterDeadline(key, block));
-    timeTile(tile, block.start, block.until, from);
-    timeline.append(tile);
-  }
-  for (const ghost of ghosts) {
-    const { block } = ghost;
-    const tile = plannerButton('', () => acceptGhost(ghost), 'tile ghost');
-    tile.append(element('span', 'tile-title', tileTitle(block.text)));
-    tile.title = `Tap to schedule\n${block.text}`;
-    tile.style.setProperty('--tile-colour', blockColour(block));
     timeTile(tile, block.start, block.until, from);
     timeline.append(tile);
   }
@@ -2084,18 +2061,7 @@ function renderPlanner() {
   const wakes = plan.keys.map((key) => dayWake(plan.days[key]));
   const from = Math.floor(Math.min(PLAN_START, ...wakes, ...all.map((b) => b.start)) / 60) * 60;
   const until = Math.ceil(Math.max(DEFAULT_TIMELINE_END, Math.max(...wakes) + 1, ...all.map((b) => b.until)) / 60) * 60;
-  const goals = plannerGoals();
-  const parked = new Set(plan.tray.map((block) => block.todoId));
-  const elsewhere = scheduledTodos(plan.key);
-  const todos = entriesFor('Todo').filter((entry) => !parked.has(entry.id) && !elsewhere.has(entry.id))
-    .map((entry) => trayTodo(entry, goals));
-  const now = new Date();
-  const today = dayKey(now);
-  const earliest = Object.fromEntries(plan.keys.map((key) => [key,
-    key < today ? Infinity : key === today ? now.getHours() * 60 + now.getMinutes() : 0]));
-  const budgets = Object.fromEntries(goals.map((entry) => [entry.id, goalHours(entry)]));
-  const ghosts = suggestGhosts(plan.days, [...plan.tray, ...todos], budgets, earliest,
-    Object.fromEntries(plan.keys.map((key, i) => [key, layouts[i]])));
+  const today = dayKey(new Date());
   if (!plan.keys.includes(selectedDay)) selectedDay = plan.keys.includes(today) ? today : plan.keys[0];
   $('day-tabs').replaceChildren(...plan.keys.map((key) => {
     const date = keyDate(key);
@@ -2124,7 +2090,7 @@ function renderPlanner() {
   }
   renderTray();
   const columns = plan.keys.map((key, i) => {
-    const column = renderDay(key, layouts[i], from, until, ghosts.filter((ghost) => ghost.key === key));
+    const column = renderDay(key, layouts[i], from, until);
     column.classList.toggle('selected', key === selectedDay);
     return column;
   });
@@ -2479,7 +2445,7 @@ function movePreview(target) {
     : fit.duration < fit.original ? `${fit.duration} of ${fit.original} min · ${tileTitle(source.block.text)}` : tileTitle(source.block.text);
   timeline.append(landing);
   drag.landing = landing;
-  const tileFor = (id) => timeline.querySelector(`.tile.timed[data-id="${CSS.escape(id)}"]:not(.ghost)`);
+  const tileFor = (id) => timeline.querySelector(`.tile.timed[data-id="${CSS.escape(id)}"]`);
   const remember = (el) => drag.shifted.push({ el, minute: el.style.getPropertyValue('--minute'),
     length: el.style.getPropertyValue('--duration'), start: Number(el.dataset.start), until: Number(el.dataset.until) });
   for (const item of fit?.timed ?? []) {

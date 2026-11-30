@@ -21,3 +21,16 @@ Marks were rows in Supabase's `qn_block_marks` table (`day`, `block_start`, `blo
 ## Review today (removed 2026-11-27)
 
 From 21:30 the planner showed a **Review today** button (and Dash's Schedule screen linked to it via `plan.html?review=1`). It listed today's timed blocks with their marks and a NEXT box on each project block; **Apply NEXT** saved those boxes. The built-in Weekday, Exam / interview and Welding Sunday templates also put a 15-minute `Review` block at 21:30. The evening review is now just writing in Journal. A block's Next is still in the block editor under **More**.
+
+## Suggested blocks (removed 2026-11-30)
+
+The planner drew dashed tiles with a **+** ("ghosts") in each day's free time, suggesting where unscheduled to-dos could go. Tapping one scheduled it there. Removed because they cluttered the timeline and sat in the empty space you tap or drag in to add a block. Dragging to-dos in from the pinned To do list does the same job. The last commit with them is `0f7d1f1`.
+
+How it picked them (`suggestGhosts` and `ghostFits` in `plan-engine.js`, `acceptGhost` in `plan.js`):
+
+- It filled each day's own To do shelf first, then offered the week tray and unscheduled Todos. Each to-do was suggested once across the week, deadline-tomorrow items first.
+- Only work blocks (not Now:, meals, routines, buffers), placed in the first gap after wake (or now, for today; never past days) that fit before screens-off or the day's work end, with the usual gaps between blocks.
+- Skipped weekends for anything but **must** items from the tray, Recovery / social days (the template's `noGhosts` flag), and any day already at its work cap.
+- Kept the day under 75% load and the deep-block cap, and kept each goal within its weekly hours.
+- Ordering rules: a deadline-tomorrow item goes before the day's first work block; study before a project block; a project block right before a meal; Fun only before dinner; after 16:00 before an exam (or the day's no-new-after time) only recall/review study.
+- Look: dashed `#5b8aa6` outline, the block's goal colour at 25% (80% on hover), grey normal-weight title with a `+ ` prefix.
