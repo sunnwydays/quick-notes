@@ -383,7 +383,7 @@ test('template blocks fit around blocks already on the day instead of pushing th
 
 test('automatic kind spots exercise and travel from the name, and ignores retired kinds', () => {
   const kind = (text, fields) => blockKind({ text, ...fields });
-  for (const text of ['gym + run + shower', 'Run 35m + shower', 'intramurals', 'tmu scrim', 'prac', 'throw', 'Afternoon cardio']) {
+  for (const text of ['gym + run + shower', 'Run 35m + shower', 'intramurals', 'tmu scrim', 'prac', 'throw', 'Afternoon cardio', 'Upper apt', 'Legs', 'Easy bike']) {
     assert.equal(kind(text), 'exercise', text);
   }
   for (const text of ['Travel to game', 'Go + settle', 'commute home', 'TTC to campus', 'Uber to airport']) {

@@ -540,6 +540,8 @@ function blockKind(block) {
   if (/^(?:morning wash|wash up|wake|walk outside|routine|nap|screens off|wind down|bedtime|shower)\b/i.test(text)) return 'routine';
   if (/^free\b/i.test(text)) return 'free';
   if (/^buffer\b/i.test(text)) return 'buffer';
+  // Session names like "Upper apt" or "Legs"; checked last so meals and travel keep their kind.
+  if (workoutName(text)) return 'exercise';
   return '';
 }
 
