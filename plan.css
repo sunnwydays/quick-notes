@@ -133,7 +133,7 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .day-menu-toggle:hover, .day-menu-toggle[aria-expanded="true"] { background: #eef6fb; }
 .day-name { display: flex; gap: .25rem; align-items: baseline; }
-.day-name .day-date { margin-inline-start: auto; }
+.day-name .day-date { margin-inline-start: .15rem; }
 .day-arrow { font-size: .7rem; color: var(--muted); }
 .day-menu {
   position: absolute; z-index: 5; left: -.2rem; top: calc(100% + .2rem); display: grid; gap: .2rem; width: 11rem;

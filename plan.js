@@ -1907,7 +1907,7 @@ function renderDay(key, { blocks, bumped }, from, until, ghosts) {
   toggle.setAttribute('aria-expanded', 'false');
   toggle.title = 'Day options';
   const name = element('span', 'day-name', date.toLocaleDateString(undefined, { weekday: 'short' }));
-  name.append(element('span', 'day-date', date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })));
+  name.append(element('span', 'day-date', String(date.getDate())));
   const arrow = element('span', 'day-arrow', '▾');
   arrow.setAttribute('aria-hidden', 'true');
   name.append(arrow);
