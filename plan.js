@@ -1599,15 +1599,6 @@ function meter(value, label) {
   return bar;
 }
 
-// A day's load bar, amber from 75% and coral from 90%.
-function loadMeter(load, label) {
-  const bar = meter(load.ratio, label);
-  bar.classList.toggle('amber', load.ratio >= .75);
-  bar.classList.toggle('coral', load.ratio >= .9);
-  bar.title = `Load ${Math.round(load.ratio * 100)}% · ${hoursText(load.placed)}`;
-  return bar;
-}
-
 function openGoalEditor(entry) {
   editingGoal = entry.id;
   $('goal-title').textContent = bare(entry.text);
@@ -1903,7 +1894,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeDayMenus();
 });
 
-function renderDay(key,{ blocks, bumped }, load, from, until, ghosts) {
+function renderDay(key, { blocks, bumped }, from, until, ghosts) {
   const date = keyDate(key);
   const day = plan.days[key];
   const column = element('article', 'day');
@@ -1937,13 +1928,9 @@ function renderDay(key,{ blocks, bumped }, load, from, until, ghosts) {
   );
   const title = element('div', 'day-title');
   title.append(heading, menu);
-  const loadRow = element('div', 'head-load');
-  loadRow.append(element('span', 'day-info', `${Math.round(load.ratio * 100)}% · ${hoursText(load.placed)}`),
-    loadMeter(load, `${dayLabel(key)} load`));
   head.append(title);
   const workouts = dayWorkouts([...blocks, ...day.blocks.filter((block) => block.shelf)]);
   if (workouts) head.append(element('p', 'day-info day-workouts', workouts));
-  head.append(loadRow);
   if (changedInDash(key)) head.append(element('span', 'warning', 'Changed on phone'));
   const events = blocks.filter((block) => block.pinned && (block.templateEvent || block.kind === 'event' || block.tier === 'fixed' && !block.templateAnchor));
   for (const event of events) {
@@ -2131,7 +2118,7 @@ function renderPlanner() {
     tab.title = key === selectedDay ? 'Day options' : '';
     tab.dataset.tabDay = key;
     tab.append(element('span', '', date.toLocaleDateString(undefined, { weekday: 'short' })),
-      element('span', 'day-tab-date', String(date.getDate())), loadMeter(loads[plan.keys.indexOf(key)], `${dayLabel(key)} load`));
+      element('span', 'day-tab-date', String(date.getDate())));
     const workouts = dayWorkouts([...layouts[plan.keys.indexOf(key)].blocks, ...plan.days[key].blocks.filter((block) => block.shelf)]);
     if (workouts) tab.append(element('span', 'day-tab-workouts', workouts));
     tab.setAttribute('aria-pressed', String(key === selectedDay));
@@ -2150,7 +2137,7 @@ function renderPlanner() {
   }
   renderTray();
   const columns = plan.keys.map((key, i) => {
-    const column = renderDay(key, layouts[i], loads[i], from, until, ghosts.filter((ghost) => ghost.key === key));
+    const column = renderDay(key, layouts[i], from, until, ghosts.filter((ghost) => ghost.key === key));
     column.classList.toggle('selected', key === selectedDay);
     return column;
   });
