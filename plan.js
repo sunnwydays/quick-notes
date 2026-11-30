@@ -1940,7 +1940,10 @@ function renderDay(key,{ blocks, bumped }, load, from, until, ghosts) {
   const loadRow = element('div', 'head-load');
   loadRow.append(element('span', 'day-info', `${Math.round(load.ratio * 100)}% · ${hoursText(load.placed)}`),
     loadMeter(load, `${dayLabel(key)} load`));
-  head.append(title, loadRow);
+  head.append(title);
+  const workouts = dayWorkouts([...blocks, ...day.blocks.filter((block) => block.shelf)]);
+  if (workouts) head.append(element('p', 'day-info day-workouts', workouts));
+  head.append(loadRow);
   if (changedInDash(key)) head.append(element('span', 'warning', 'Changed on phone'));
   const events = blocks.filter((block) => block.pinned && (block.templateEvent || block.kind === 'event' || block.tier === 'fixed' && !block.templateAnchor));
   for (const event of events) {
@@ -2129,6 +2132,8 @@ function renderPlanner() {
     tab.dataset.tabDay = key;
     tab.append(element('span', '', date.toLocaleDateString(undefined, { weekday: 'short' })),
       element('span', 'day-tab-date', String(date.getDate())), loadMeter(loads[plan.keys.indexOf(key)], `${dayLabel(key)} load`));
+    const workouts = dayWorkouts([...layouts[plan.keys.indexOf(key)].blocks, ...plan.days[key].blocks.filter((block) => block.shelf)]);
+    if (workouts) tab.append(element('span', 'day-tab-workouts', workouts));
     tab.setAttribute('aria-pressed', String(key === selectedDay));
     tab.classList.toggle('today', key === today);
     return tab;

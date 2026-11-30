@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, suggestGhosts, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours } from '../plan-engine.js';
+import { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, suggestGhosts, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts } from '../plan-engine.js';
 
 const block = (id, size, fields = {}) => ({ id, size, tier: 'medium', ...fields });
 const times = ({ blocks }) => blocks.map(({ id, start, until }) => [id, start, until]);
@@ -502,4 +502,23 @@ test('splitLength takes a length off the end of a title', () => {
   assert.equal(splitLength('311 m2 mock'), null);
   assert.equal(splitLength('30 min'), null);
   assert.equal(splitLength('walk 10 min then read'), null);
+});
+
+test('names workouts from how blocks are titled', () => {
+  const cases = {
+    'upper': 'Upper', 'Upper gym': 'Upper', 'upper at AC': 'Upper', 'legs': 'Legs', 'lower apt': 'Legs',
+    'ultimate intra': 'Ulti', 'TUC dropin': 'Ulti', 'drop in': 'Ulti', 'long run': 'Long run', 'intervals': 'Intervals',
+    'tempo 5k': 'Tempo', 'sprints': 'Sprints', 'easy run': 'Easy run', 'run 5k': 'Run', 'easy bike': 'Bike',
+    'zone 2 bike': 'Zone 2', 'gym': 'Gym', 'swim': 'Swim',
+    'Commute home': '', 'bike to school': '', 'run errands': '', 'Wash up and stretch': '', 'Study 345': '', 'Lunch': '',
+  };
+  for (const [text, name] of Object.entries(cases)) assert.equal(workoutName(text), name, text);
+});
+
+test('lists each day workout once each, in time order', () => {
+  assert.equal(dayWorkouts([
+    { text: 'easy bike', start: 1000 }, { text: 'Lunch', start: 675 }, { text: 'upper gym', start: 600 },
+    { text: 'upper finisher', start: 1100 }, { text: 'ulti', shelf: true },
+  ]), 'Upper, Bike, Ulti');
+  assert.equal(dayWorkouts([{ text: 'Study 311', start: 600 }]), '');
 });

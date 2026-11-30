@@ -764,7 +764,49 @@ function stickyGoalColours(goals, palette) {
   return colours;
 }
 
+// The short workout name a block's title stands for, for the line under each day's header. First match wins,
+// so specific names ("long run", "zone 2") come before the general ones ("run", "bike").
+const WORKOUT_NAMES = [
+  ['Upper', /\b(?:upper|push day|pull day|chest|arms|shoulders|back and bi(?:s|ceps)?)\b|^(?:push|pull)$/i],
+  ['Legs', /\b(?:legs?|leg day|lower|squats?|deadlifts?)\b/i],
+  ['Full body', /\bfull[- ]body\b/i],
+  ['Ulti', /\b(?:ulti(?:mate)?|frisbee|tuc|drop[- ]?in|pickup ulti)\b/i],
+  ['Long run', /\blong run\b/i],
+  ['Intervals', /\b(?:intervals?|repeats|track workout|fartlek|vo2(?: ?max)?)\b/i],
+  ['Tempo', /\b(?:tempo|threshold)\b/i],
+  ['Sprints', /\b(?:sprints?|strides)\b/i],
+  ['Hills', /\bhills?(?: repeats)?\b/i],
+  ['Race', /\b(?:race|parkrun)\b(?! condition)/i],
+  ['Easy run', /\b(?:easy|recovery|shakeout) run\b/i],
+  ['Run', /^run\b|\brun \d|\b(?:jog(?:ging)?|running|\dk run|run club)\b/i],
+  ['Zone 2', /\b(?:zone ?2|z2)\b/i],
+  ['Bike', /\b(?:bike|biking|cycl(?:e|ing)|spin(?: class)?|peloton|trainer ride|bike ride)\b/i],
+  ['Swim', /\bswim(?:ming)?\b|\blaps\b/i],
+  ['Climb', /\b(?:climb(?:ing)?|boulder(?:ing)?)\b/i],
+  ['Basketball', /\b(?:basketball|bball)\b/i],
+  ['Soccer', /\b(?:soccer|futsal)\b/i],
+  ['Badminton', /\bbadminton\b/i],
+  ['Tennis', /\b(?:tennis|squash|pickleball)\b/i],
+  ['Hike', /\bhik(?:e|ing)\b/i],
+  ['Yoga', /\byoga\b/i],
+  ['Gym', /\b(?:gym|lift(?:ing)?|workout|work out|weights)\b/i],
+];
+// "Commute home", "bike to school", "run errands" and the morning stretch aren't workouts.
+const NOT_WORKOUT = /\b(?:(?:run|bike|ride|cycle) (?:errands?|to|through|over|by|home)|commute|wash up|stretch)\b/i;
+
+function workoutName(text = '') {
+  if (NOT_WORKOUT.test(text)) return '';
+  return WORKOUT_NAMES.find(([, pattern]) => pattern.test(text))?.[0] ?? '';
+}
+
+// A day's workouts in time order, each named once: "Upper, Bike".
+function dayWorkouts(blocks) {
+  const names = blocks.slice().sort((a, b) => (a.shelf ? Infinity : a.start ?? 0) - (b.shelf ? Infinity : b.start ?? 0))
+    .map((block) => workoutName(block.text)).filter(Boolean);
+  return [...new Set(names)].join(', ');
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin, suggestGhosts,
-    parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours };
+    parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts };
 }
