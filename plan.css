@@ -69,7 +69,8 @@ button:disabled { opacity: .55; cursor: default; }
 .goals-toggle, #day-tabs { display: none; }
 .goal-hours { font-size: .82rem; color: var(--muted); }
 #week-stats { font-size: .82rem; }
-#week-stats span:not(:empty) + span:not(:empty)::before { content: ' | '; }
+#week-stats span:not(:empty) + span:not(:empty)::before,
+#week-training > span + span::before { content: ' | '; }
 .goal-chip .meter { grid-column: 1 / -1; }
 .goal-chip:has(.goal-courses) { grid-template-columns: auto auto auto; }
 .goal-courses { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: .78rem; color: var(--muted); padding-left: .3rem; border-left: 1px solid #172e432b; }
@@ -478,6 +479,7 @@ label.choice:has(input:checked) { border-color: #5b8aa6; background: #eef6fb; }
   .goals-toggle { display: block; padding: .2rem .5rem; font-size: .85rem; }
   #goals:not(.open) > :not(.goals-toggle) { display: none; }
   #goals > h3, #week-load { display: none; }
+  #week-training::before { content: none !important; }
   .goal-chip { font-size: .85rem; }
   #day-tabs { display: flex; margin-bottom: .4rem; background: white; border: 1px solid var(--line); border-radius: 10px; }
   .day-tab {

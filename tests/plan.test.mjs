@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, suggestGhosts, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts } from '../plan-engine.js';
+import { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, suggestGhosts, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining } from '../plan-engine.js';
 
 const block = (id, size, fields = {}) => ({ id, size, tier: 'medium', ...fields });
 const times = ({ blocks }) => blocks.map(({ id, start, until }) => [id, start, until]);
@@ -521,4 +521,11 @@ test('lists each day workout once each, in time order', () => {
     { text: 'upper finisher', start: 1100 }, { text: 'ulti', shelf: true },
   ]), 'Upper, Bike, Ulti');
   assert.equal(dayWorkouts([{ text: 'Study 311', start: 600 }]), '');
+});
+
+test('totals the week training by zone 2, hard and strength', () => {
+  assert.deepEqual(weekTraining([
+    { text: 'Zone 2 bike', start: 600, until: 660 }, { text: 'Long run', start: 900, until: 990 },
+    { text: 'Upper', start: 1000, until: 1060 }, { text: 'Bike to school', start: 480, until: 500 }, { text: 'Study 345', start: 700, until: 800 },
+  ]), [['Zone 2', 150], ['Strength', 60]]);
 });

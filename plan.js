@@ -1762,6 +1762,7 @@ function renderGoals(layouts, loads) {
   $('goals').classList.toggle('open', goalsOpen);
   $('goals').replaceChildren(toggle, element('h3', '', 'Working on'), ...items);
   $('week-load').textContent = `${hoursText(placed)} of ${hoursText(usable)} placed`;
+  $('week-training').replaceChildren(...weekTraining(blocks).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes)}`)));
 }
 
 function renderTray() {

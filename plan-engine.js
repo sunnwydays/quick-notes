@@ -806,7 +806,25 @@ function dayWorkouts(blocks) {
   return [...new Set(names)].join(', ');
 }
 
+// Which weekly training total each workout counts toward. Plain runs and rides are easy aerobic work.
+const TRAINING_GROUPS = {
+  'Zone 2': ['Zone 2', 'Bike', 'Easy run', 'Run', 'Long run', 'Swim', 'Hike'],
+  Hard: ['Intervals', 'Tempo', 'Sprints', 'Hills', 'Race', 'Ulti', 'Basketball', 'Soccer', 'Badminton', 'Tennis'],
+  Strength: ['Upper', 'Legs', 'Full body', 'Gym', 'Climb'],
+};
+
+// Minutes of timed workouts per group: [['Zone 2', 160], ['Strength', 180]], leaving out empty groups.
+function weekTraining(blocks) {
+  const totals = Object.keys(TRAINING_GROUPS).map((group) => [group, 0]);
+  for (const block of blocks) {
+    const name = workoutName(block.text);
+    const entry = totals.find(([group]) => TRAINING_GROUPS[group].includes(name));
+    if (entry) entry[1] += Math.max(0, block.until - block.start);
+  }
+  return totals.filter(([, minutes]) => minutes);
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin, suggestGhosts,
-    parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts };
+    parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining };
 }
