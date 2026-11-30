@@ -69,7 +69,7 @@ button:disabled { opacity: .55; cursor: default; }
 .goals-toggle, #day-tabs { display: none; }
 .goal-hours { font-size: .82rem; color: var(--muted); }
 #week-stats { font-size: .82rem; }
-#week-stats span:not(:empty) + span:not(:empty)::before { content: ' · '; }
+#week-stats span:not(:empty) + span:not(:empty)::before { content: ' | '; }
 .goal-chip .meter { grid-column: 1 / -1; }
 .goal-chip:has(.goal-courses) { grid-template-columns: auto auto auto; }
 .goal-courses { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: .78rem; color: var(--muted); padding-left: .3rem; border-left: 1px solid #172e432b; }
