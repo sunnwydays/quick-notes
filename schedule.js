@@ -302,7 +302,8 @@ function scheduledTodos(skipWeek = null) {
       const times = new Map(layoutDay(day).blocks.map((block) => [block.id, block]));
       for (const block of day.blocks) {
         if (!block.todoId) continue;
-        if (stale && !schedule?.text.toLowerCase().includes(String(block.text).toLowerCase())) continue;
+        // A day's untimed To do isn't part of its schedule text, so it counts whatever the schedule says.
+        if (stale && !block.shelf && !schedule?.text.toLowerCase().includes(String(block.text).toLowerCase())) continue;
         const timed = block.shelf ? null : times.get(block.id);
         const start = timed?.start ?? null;
         const past = key < today || (key === today && timed?.until != null && timed.until <= nowMinutes);
