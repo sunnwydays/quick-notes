@@ -2182,19 +2182,16 @@ function selectDay(key) {
   scrollToNow();
 }
 
-// Scrolls today's timeline so an hour before now (on a phone, 1.5h before the current block) sits just under the day headers.
-// The phone scrolls the selected day; wider screens scroll the whole week.
+// On a phone, scrolls today's timeline so 1.5h before the current block sits just under the day header.
+// Desktop stays at the top, where every day's To do list is.
 function scrollToNow() {
-  const timeline = $('week').querySelector('.day.today .timeline');
+  if (!matchMedia('(max-width: 700px)').matches) return;
+  const timeline = $('week').querySelector('.day.today.selected .timeline');
   if (!timeline) return;
-  const narrow = matchMedia('(max-width: 700px)').matches;
-  if (narrow && !timeline.closest('.day.selected')) return;
-  const scroller = narrow ? timeline.closest('.day') : document.querySelector('.board-scroll');
+  const scroller = timeline.closest('.day');
   const now = new Date();
-  // The phone keeps an hour and a half above the current block in view.
   const current = Number(timeline.querySelector('.tile.timed.current')?.dataset.start);
-  const anchor = narrow ? Math.min(now.getHours() * 60 + now.getMinutes(), current || Infinity) - 90
-    : now.getHours() * 60 + now.getMinutes() - 60;
+  const anchor = Math.min(now.getHours() * 60 + now.getMinutes(), current || Infinity) - 90;
   const minute = Math.max(anchor, Number(timeline.dataset.from));
   const perMinute = parseFloat(getComputedStyle(timeline).getPropertyValue('--minute-height')) || 1.45;
   const head = timeline.closest('.day').querySelector('.day-head').offsetHeight;
