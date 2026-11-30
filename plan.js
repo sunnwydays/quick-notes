@@ -2510,34 +2510,64 @@ function draftStart(timeline, clientY, edges) {
   return Math.max(Number(timeline.dataset.wake), Math.min(minute, PLAN_END - 15));
 }
 
+// On touch, a drag on an empty part of the day (or the hour labels) scrolls; holding first draws instead.
+let drawnAt = 0;
+
 function startDraft(event) {
   const timeline = event.target.closest('.timeline');
-  if (!timeline || event.target.closest('.tile, .before-wake') || event.pointerType === 'touch') return;
-  event.preventDefault();
+  if (!timeline || event.target.closest('.tile, .before-wake')) return;
+  const touch = event.pointerType === 'touch';
+  if (!touch) event.preventDefault();
   const edges = timelineEdges(timeline);
   const anchor = draftStart(timeline, event.clientY, edges);
   const preview = element('div', 'tile timed draft');
-  activeDrag = { draft: true, timeline, preview, edges, anchor, current: anchor, pointer: event.pointerId, y: event.clientY, moved: false };
+  activeDrag = { draft: true, timeline, preview, edges, anchor, current: anchor, pointer: event.pointerId,
+    x: event.clientX, y: event.clientY, moved: false, touch };
+  if (touch) holdToDraw(activeDrag);
+}
+
+function holdToDraw(drag) {
+  drag.pending = true;
+  drag.holdTimer = setTimeout(() => {
+    drag.pending = false;
+    drag.armed = true;
+    navigator.vibrate?.(15);
+    showDraft(drag);
+  }, HOLD_TO_DRAG_MS);
+}
+
+function showDraft(drag) {
+  const [start, end] = draftRange(drag);
+  drag.preview.style.setProperty('--minute', start - Number(drag.timeline.dataset.from));
+  drag.preview.style.setProperty('--duration', end - start);
+  drag.preview.textContent = `${clock12(start)}–${clock12(end)}`;
+  drag.timeline.append(drag.preview);
 }
 
 function moveDraft(event) {
+  if (activeDrag.pending) {
+    // Moving before the hold finishes is a scroll.
+    if (Math.hypot(event.clientX - activeDrag.x, event.clientY - activeDrag.y) > HOLD_SLOP) {
+      clearTimeout(activeDrag.holdTimer);
+      activeDrag = null;
+    }
+    return;
+  }
   if (!activeDrag.moved && Math.abs(event.clientY - activeDrag.y) < 6) return;
-  const { timeline, preview, edges } = activeDrag;
-  if (!activeDrag.moved) timeline.append(preview);
+  const { timeline, edges } = activeDrag;
   activeDrag.moved = true;
   activeDrag.current = Math.max(Number(timeline.dataset.wake), Math.min(timelineMinute(timeline, event.clientY, { edges }), PLAN_END));
-  const [start, end] = draftRange(activeDrag);
-  const from = Number(timeline.dataset.from);
-  preview.style.setProperty('--minute', start - from);
-  preview.style.setProperty('--duration', end - start);
-  preview.textContent = `${clock12(start)}–${clock12(end)}`;
+  showDraft(activeDrag);
 }
 
 function endDraft(event) {
   const drag = activeDrag;
   activeDrag = null;
+  clearTimeout(drag.holdTimer);
   drag.preview.remove();
-  if (event.type !== 'pointerup') return;
+  // A plain tap on touch is left to the click handler, which adds an item at that time.
+  if (event.type !== 'pointerup' || drag.pending) return;
+  if (drag.touch) drawnAt = Date.now();
   const date = drag.timeline.closest('[data-day]').dataset.day;
   if (!drag.moved) openDraft(date, drag.anchor);
   else {
@@ -3031,7 +3061,7 @@ function startPlanner() {
   tilesArea.addEventListener('pointercancel', daySwipeUp);
   tilesArea.addEventListener('click', (event) => {
     // The click that ends a swipe is not a tap on a tile or an empty part of the day.
-    if (Date.now() - daySwipedAt < 400) return;
+    if (Date.now() - daySwipedAt < 400 || Date.now() - drawnAt < 400) return;
     const timeline = event.target.closest('.timeline');
     // Phones scroll on a drag, so a tap on an empty part of a day adds an item there.
     if (lastPointerType === 'touch' && timeline && !event.target.closest('.tile, .before-wake')) {
