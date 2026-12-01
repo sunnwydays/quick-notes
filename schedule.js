@@ -209,7 +209,7 @@ function weekKey(start) {
 }
 
 function emptyDay() {
-  return { template: '', wake: '07:00', blocks: [] };
+  return { template: '', wake: '07:30', blocks: [] };
 }
 
 function dayFromSchedule(entry) {

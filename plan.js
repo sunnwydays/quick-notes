@@ -11,15 +11,15 @@ const FIRST_WEEK_GOALS = { chess: 6, lab: 2, fitness: 6.5, study: 20 };
 const WIND_DOWN = ['22:00', 60, 'Screens off · read, walk or paper'];
 const TEMPLATES = {
   Weekday: {
-    wake: '07:00', startOffset: 0, deepCap: 4, anchors: [
-      ['07:00', 45, 'Wake + breakfast + routine'], ['07:45', 30, 'Walk outside'],
+    wake: '07:30', startOffset: 0, deepCap: 4, anchors: [
+      ['07:30', 45, 'Wake + breakfast + routine'], ['08:15', 30, 'Walk outside'],
       ['11:30', 50, 'Lunch + dishes + read', 'meal'], ['12:20', 25, 'Free', 'free'],
       ['14:10', 60, 'Afternoon cardio', 'exercise'], ['15:10', 45, 'Buffer', 'buffer'],
       ['17:00', 50, 'Dinner + dishes', 'meal'], WIND_DOWN,
     ],
   },
   'Exam / interview': {
-    wake: '07:00', startOffset: 0, deepCap: 4, event: true, noNewAfter: 16 * 60,
+    wake: '07:30', startOffset: 0, deepCap: 4, event: true, noNewAfter: 16 * 60,
     hint: 'Light recall only. Allow 30 minutes to get there and settle.',
     anchors: [['12:20', 25, 'Free', 'free'], WIND_DOWN],
   },
@@ -31,12 +31,12 @@ const TEMPLATES = {
       ['15:10', 45, 'Buffer', 'buffer'], ['17:00', 50, 'Dinner + dishes', 'meal'], WIND_DOWN],
   },
   'Welding Sunday': {
-    wake: '07:00', startOffset: 0, deepCap: 1, workCap: 1, workStart: 17 * 60,
+    wake: '07:30', startOffset: 0, deepCap: 1, workCap: 1, workStart: 17 * 60,
     hint: 'Welding from 09:00 to 17:00.',
     anchors: [['09:00', 480, 'Welding', '', 0, true], WIND_DOWN],
   },
   'Game day': {
-    wake: '07:00', startOffset: 0, deepCap: 4, event: true, workBeforeEvent: true,
+    wake: '07:30', startOffset: 0, deepCap: 4, event: true, workBeforeEvent: true,
     hint: 'Allow 30 minutes for travel. Keep work before the game.',
     anchors: [WIND_DOWN],
   },
@@ -662,7 +662,7 @@ function openBlockEditor(source, target = blockTarget(source)) {
   if (block.goal && !goals.some(([id]) => id === block.goal)) goals.push([block.goal, 'Archived goal']);
   fillOptions(fields.goal, [['', 'No goal'], ...goals], block.goal || '');
   const start = target.at ?? block.pinned ??
-    (source.date ? blockKey(layoutDay(plan.days[source.date]).blocks.find((b) => b.id === block.id)?.start ?? PLAN_START) : '07:00');
+    (source.date ? blockKey(layoutDay(plan.days[source.date]).blocks.find((b) => b.id === block.id)?.start ?? PLAN_START) : '07:30');
   editedBlock = { ...source, target, timed, start: timed ? start : null };
   fields.pin.checked = Boolean(block.pinned);
   fields.time.value = timed ? start : '';
@@ -1108,7 +1108,7 @@ function openTemplateEditor(key) {
 function describeTemplate(template) {
   if (template.hint) return template.hint;
   const count = template.anchors?.length || 0;
-  return [`Wake ${clock12(template.wake || '07:00')}`, count ? `${count} fixed block${count === 1 ? '' : 's'}` : 'blank day',
+  return [`Wake ${clock12(template.wake || '07:30')}`, count ? `${count} fixed block${count === 1 ? '' : 's'}` : 'blank day',
     template.event && 'asks for an event'].filter(Boolean).join(' · ');
 }
 
@@ -1319,12 +1319,12 @@ function templateDayClick(event) {
 
 function openTemplateDef(name) {
   editingTemplate = name;
-  const template = name == null ? { wake: '07:00', anchors: [] } : getTemplate(name);
+  const template = name == null ? { wake: '07:30', anchors: [] } : getTemplate(name);
   const fields = $('template-def-form').elements;
   $('template-def-title').textContent = name == null ? 'New template' : 'Edit template';
   fields.name.value = name ?? '';
   fields.hint.value = template.hint ?? '';
-  fields.wake.value = template.wake || '07:00';
+  fields.wake.value = template.wake || '07:30';
   fields.event.checked = Boolean(template.event);
   tplBlocks = (template.anchors || []).filter(([pinned]) => planMinutes(pinned) != null)
     .map(([at, duration, text, kind = 'routine', tail = 0, pin = kind === 'event']) =>
@@ -1435,7 +1435,7 @@ function replaceTemplate(day, name, template, event) {
   for (const anchor of anchors) positions.set(anchor.id, planMinutes(anchor.pinned) ?? anchor.restackStart);
   const blocks = [...kept, ...anchors].sort((a, b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity));
   return { day: editDay({
-    ...day, template: name, wake: template?.wake || '07:00', startOffset: template?.startOffset,
+    ...day, template: name, wake: template?.wake || '07:30', startOffset: template?.startOffset,
     deepCap: template?.deepCap, workStart: template?.workStart, workCap: template?.workCap,
     workEnd: template?.workBeforeEvent ? eventAt - 30 : undefined,
     noNewAfter: template?.noNewAfter,

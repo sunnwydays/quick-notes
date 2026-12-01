@@ -1,7 +1,7 @@
 // Shared planner timing for the week board and Dash Schedule.
-const PLAN_START = 7 * 60;
+const PLAN_START = 7 * 60 + 30;
 const PLAN_END = 24 * 60;
-const DEFAULT_TIMELINE_END = 23 * 60;
+const DEFAULT_TIMELINE_END = 23 * 60 + 30;
 const SCREENS_OFF = 22 * 60;
 const PLAN_SIZES = [30, 45, 60, 90];
 const PLAN_TIERS = ['low', 'medium', 'high', 'must', 'fixed'];

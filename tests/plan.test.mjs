@@ -214,7 +214,7 @@ test('a block placed at a time without a pin keeps that time until the stack is 
 });
 
 test('deleting or resizing a block leaves every other block at the time it showed', () => {
-  const day = toggleBlockPin({ blocks: [
+  const day = toggleBlockPin({ wake: '07:00', blocks: [
     block('breakfast', 30), block('commute', 46, { restackStart: 809 }), block('cardio', 55, { pinned: '14:15' }),
   ] }, 'cardio', '14:15');
   const deleted = lockShownTimes(day, day.blocks.filter(({ id }) => id !== 'cardio'));
@@ -242,7 +242,7 @@ test('growing a block pushes the next one down', () => {
 test('routine, meals and buffers can run straight into the next session', () => {
   const blocks = ['routine', 'meal', 'buffer'].map(kind => block(kind, 45, { kind }));
   blocks.push(block('short', 34), block('long', 35), block('last', 5));
-  assert.deepEqual(layoutDay({ blocks }).blocks.map(item => item.start), [420, 465, 510, 555, 594, 639]);
+  assert.deepEqual(layoutDay({ wake: '07:00', blocks }).blocks.map(item => item.start), [420, 465, 510, 555, 594, 639]);
 });
 
 test('after Dinner practice fits only with an explicit skipped break', () => {
@@ -278,7 +278,7 @@ test('events can touch either edge of routines, meals and buffers', () => {
     assert.equal(fullOpening([anchor], event, 1275, 1350, 1275), 1275);
     const task = { ...event, start: 420, until: 465, pinned: '07:00' };
     assert.equal(fitTimelineDrop([task], anchor, 465).duration, 30);
-    assert.deepEqual(layoutDay({ blocks: [event, block('middle', 30, fields), block('last', 45)] }).blocks
+    assert.deepEqual(layoutDay({ wake: '07:00', blocks: [event, block('middle', 30, fields), block('last', 45)] }).blocks
       .map(item => item.start), [420, 465, 495]);
   }
 });
@@ -401,7 +401,7 @@ test('automatic kind spots exercise and travel from the name, and ignores retire
 });
 
 test('a walk to somewhere needs no break', () => {
-  const day = { blocks: [block('study', 60), block('walk', 20, { text: 'Walk to campus' }), block('more', 60)] };
+  const day = { wake: '07:00', blocks: [block('study', 60), block('walk', 20, { text: 'Walk to campus' }), block('more', 60)] };
   assert.deepEqual(times(layoutDay(day)), [['study', 420, 480], ['walk', 480, 500], ['more', 500, 560]]);
 });
 
@@ -424,10 +424,10 @@ test('a drop eats into the buffer after it instead of pushing later blocks', () 
 test('a drop never pushes the last block past where the day ends', () => {
   const stack = [
     { ...block('345', 60, { kind: 'study' }), start: 1165, until: 1225 },
-    { ...block('shower', 60, { kind: 'routine' }), start: 1340, until: 1400 },
+    { ...block('shower', 60, { kind: 'routine' }), start: 1350, until: 1410 },
   ];
   const short = fitTimelineDrop(stack, block('302', 120, { kind: 'study' }), 1235);
-  assert.equal(short.duration, 105);
+  assert.equal(short.duration, 115);
   assert.deepEqual(short.timed.find((item) => item.id === 'shower'), stack[1]);
   assert.equal(fitTimelineDrop(stack, block('302', 180, { kind: 'study' }), 1235), null);
 });
