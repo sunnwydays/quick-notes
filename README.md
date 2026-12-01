@@ -64,7 +64,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 
 | Neighboring blocks | Break between them |
 | --- | --- |
-| Either block is a routine, meal, exercise or buffer | 0 minutes |
+| Either block is a routine, meal, exercise, buffer or walk | 0 minutes |
 | Other blocks, earlier session under 35 minutes | 5 minutes |
 | Other blocks, earlier session 35 minutes or longer | 10 minutes |
 

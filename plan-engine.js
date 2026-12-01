@@ -43,8 +43,14 @@ function dropStaleFixed(block) {
 
 const BREAK_EXEMPT_KINDS = ['routine', 'meal', 'exercise', 'buffer'];
 
+// Walks are travel when they go somewhere, but still need no break.
+function breakExempt(block) {
+  const kind = blockKind(block);
+  return BREAK_EXEMPT_KINDS.includes(kind) || (kind === 'travel' && /walk(?:ing)?/i.test(block.text || ''));
+}
+
 function gapBetween(block, next, duration = block.start != null && block.until != null ? block.until - block.start : blockDuration(block)) {
-  if (block.skipBreak || BREAK_EXEMPT_KINDS.includes(blockKind(block)) || (next && BREAK_EXEMPT_KINDS.includes(blockKind(next)))) return 0;
+  if (block.skipBreak || breakExempt(block) || (next && breakExempt(next))) return 0;
   return duration < 35 ? 5 : 10;
 }
 
