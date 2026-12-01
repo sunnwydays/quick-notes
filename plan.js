@@ -24,9 +24,9 @@ const TEMPLATES = {
     anchors: [['12:20', 25, 'Free', 'free'], WIND_DOWN],
   },
   'Recovery / social': {
-    wake: '09:00', startOffset: 0, deepCap: 2, workCap: 2,
-    hint: 'After a late night: up by 09:00, outside early, nap 25 minutes at most, usual bedtime. Two work blocks.',
-    anchors: [['09:00', 30, 'Wake + breakfast'], ['09:30', 30, 'Walk outside · morning light'],
+    wake: '09:40', startOffset: 0, deepCap: 2, workCap: 2,
+    hint: 'After a late night: up by 09:40, outside early, nap 25 minutes at most, usual bedtime. Two work blocks.',
+    anchors: [['09:40', 30, 'Wake + breakfast'], ['10:10', 30, 'Walk outside · morning light'],
       ['11:30', 50, 'Lunch + dishes + read', 'meal'], ['12:20', 25, 'Free', 'free'], ['14:00', 25, 'Nap (25 min max)'],
       ['15:10', 45, 'Buffer', 'buffer'], ['17:00', 50, 'Dinner + dishes', 'meal'], WIND_DOWN],
   },
