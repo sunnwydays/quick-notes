@@ -400,6 +400,11 @@ test('automatic kind spots exercise and travel from the name, and ignores retire
   assert.equal(kind('Almost done: study', { kind: 'almost' }), 'study');
 });
 
+test('a walk to somewhere needs no break', () => {
+  const day = { blocks: [block('study', 60), block('walk', 20, { text: 'Walk to campus' }), block('more', 60)] };
+  assert.deepEqual(times(layoutDay(day)), [['study', 420, 480], ['walk', 480, 500], ['more', 500, 560]]);
+});
+
 test('a drop eats into the buffer after it instead of pushing later blocks', () => {
   const stack = [
     { ...block('345', 60, { kind: 'study' }), start: 1165, until: 1225 },

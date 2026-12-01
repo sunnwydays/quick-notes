@@ -46,7 +46,7 @@ const BREAK_EXEMPT_KINDS = ['routine', 'meal', 'exercise', 'buffer'];
 // Walks are travel when they go somewhere, but still need no break.
 function breakExempt(block) {
   const kind = blockKind(block);
-  return BREAK_EXEMPT_KINDS.includes(kind) || (kind === 'travel' && /walk(?:ing)?/i.test(block.text || ''));
+  return BREAK_EXEMPT_KINDS.includes(kind) || (kind === 'travel' && /\bwalk(?:ing)?\b/i.test(block.text || ''));
 }
 
 function gapBetween(block, next, duration = block.start != null && block.until != null ? block.until - block.start : blockDuration(block)) {
