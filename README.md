@@ -68,7 +68,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 | Other blocks, earlier session under 35 minutes | 5 minutes |
 | Other blocks, earlier session 35 minutes or longer | 10 minutes |
 
-**Shower and read** and **Morning wash up and walk** count as routines. Names like gym, upper, legs, bike, run, intramurals, scrim, prac or throw count as exercise, and travel, commute, TTC, Uber or go count as travel. You can also set a block's kind in the editor. The break uses the actual scheduled length of the earlier session.
+**Shower and read** and **Morning wash up and walk** count as routines. Names like gym, upper, legs, bike, walk, run, intramurals, scrim, prac or throw count as exercise, and travel, commute, TTC, Uber or go count as travel. You can also set a block's kind in the editor. The break uses the actual scheduled length of the earlier session.
 
 - **Resize in place.** Drag the bottom edge or change **Length** in the editor. Pinned and unpinned blocks use the free time below first. Once the end reaches the next block or midnight, extra minutes move the start earlier. Neighboring blocks stay put, and a pin follows the new start. For example, a 70-minute Buffer before a 10 PM shower can run from 8:50 to 10 PM. When both sides are full, the drag stops and the editor tells you how many minutes fit.
 - **Watch the drop.** Once a drag starts, a small copy of the card follows the pointer (above your finger on touch). The day shows the result: the block where it lands, other blocks at their new times, and a solid blue line when it's inserted before or after a block. Release applies exactly that; Esc or a cancelled touch puts everything back.
