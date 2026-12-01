@@ -42,6 +42,23 @@ const TEMPLATES = {
   },
 };
 
+// Built-ins as first shipped. A saved copy that is still one of these is replaced by the current built-in.
+const OLD_WIND_DOWN = ['22:00', 60, 'Screens off · read, walk or paper'];
+const OLD_LUNCH = [['11:30', 50, 'Lunch + dishes + read', 'meal'], ['12:20', 25, 'Free', 'free']];
+const LEGACY_TEMPLATES = {
+  Weekday: ['07:00', [['07:00', 45, 'Wake + breakfast + routine'], ['07:45', 30, 'Walk outside'], ...OLD_LUNCH,
+    ['14:10', 60, 'Afternoon cardio', 'exercise'], ['15:10', 45, 'Buffer', 'buffer'], ['17:00', 50, 'Dinner + dishes', 'meal'], OLD_WIND_DOWN]],
+  'Exam / interview': ['07:00', [['12:20', 25, 'Free', 'free'], OLD_WIND_DOWN]],
+  'Recovery / social': ['09:00', [['09:00', 30, 'Wake + breakfast'], ['09:30', 30, 'Walk outside · morning light'], ...OLD_LUNCH,
+    ['14:00', 25, 'Nap (25 min max)'], ['15:10', 45, 'Buffer', 'buffer'], ['17:00', 50, 'Dinner + dishes', 'meal'], OLD_WIND_DOWN]],
+  'Welding Sunday': ['07:00', [['09:00', 480, 'Welding', '', 0, true], OLD_WIND_DOWN]],
+  'Game day': ['07:00', [OLD_WIND_DOWN]],
+};
+function isLegacyTemplate(name, value) {
+  const old = LEGACY_TEMPLATES[name];
+  return Boolean(old) && value.wake === old[0] && JSON.stringify(value.anchors) === JSON.stringify(old[1]);
+}
+
 let monday;
 let plan;
 let activeDrag;
@@ -130,7 +147,7 @@ function changedInDash(key, schedules = plan.schedules) {
 // A saved note overrides the built-in of the same name; a note with `deleted` hides it.
 function getTemplate(name) {
   const saved = plannerNote(PLAN_TEMPLATE, name)?.value;
-  if (saved) return saved.deleted ? null : saved;
+  if (saved && !isLegacyTemplate(name, saved)) return saved.deleted ? null : saved;
   return Object.hasOwn(TEMPLATES, name) ? TEMPLATES[name] : null;
 }
 
