@@ -95,6 +95,24 @@ function openPlannerWeek() {
     budgets: goals?.value || {}, goalVersion: goals?.entry.id ?? null, goalsDirty: false,
     tray: Array.isArray(saved?.value.tray?.week) ? saved.value.tray.week : [], trayDirty: false,
     savedDates: new Set(Object.keys(saved?.value.days || {})) };
+  sweepMissedToTray();
+}
+
+// A to-do left undone on its day (still on the shelf once the day is over) moves to the week tray.
+function sweepMissedToTray() {
+  const today = dayKey(new Date());
+  if (!plan.keys.includes(today)) return;
+  for (const key of plan.keys) {
+    if (key >= today) continue;
+    const day = plan.days[key];
+    const missed = Array.isArray(day?.blocks) ? day.blocks.filter((block) => block.shelf) : [];
+    if (!missed.length) continue;
+    for (const block of missed) plan.tray.push({ ...block, missedFrom: block.missedFrom ?? key });
+    plan.days[key] = { ...day, blocks: day.blocks.filter((block) => !block.shelf) };
+    plan.dirtyDays.add(key);
+    plan.scheduleDirty.add(key);
+    plan.trayDirty = true;
+  }
 }
 
 // A shelf item whose Todo was ticked off, here or in Dash, is finished, so it leaves the shelf.
@@ -2178,7 +2196,10 @@ function refreshView() {
       plan.goalVersion = goals?.entry.id ?? null;
     }
   }
-  else openPlannerWeek();
+  else {
+    openPlannerWeek();
+    if (isPlannerDirty()) queueAutosave();
+  }
   if (!activeDrag) renderPlanner();
 }
 
