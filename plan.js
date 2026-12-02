@@ -1232,7 +1232,8 @@ function renderTemplateDay() {
     if (hour + 30 < until) parts.push(halfHourLine(hour + 30 - from));
   }
   for (const block of tplBlocks) {
-    const tile = renderTile(planBlock(block.id, block.text || 'Untitled', { kind: block.kind, tier: block.pin ? 'fixed' : 'medium' }));
+    const tile = renderTile(planBlock(block.id, block.text || 'Untitled', { kind: block.kind, tier: block.pin ? 'fixed' : 'medium' }),
+      undefined, { showSize: false });
     timeTile(tile, block.start, block.start + block.duration, from);
     tile.classList.toggle('selected', block.id === tplSelected);
     parts.push(tile);
@@ -1881,7 +1882,7 @@ function tileTitle(text) {
   return splitLength(text)?.title ?? text;
 }
 
-function renderTile(block, date) {
+function renderTile(block, date, { showSize = !date || block.shelf } = {}) {
   const tile = element('button', 'tile');
   tile.type = 'button';
   tile.dataset.id = block.id;
@@ -1894,7 +1895,7 @@ function renderTile(block, date) {
     ? ` · Bumped from ${block.bumpedFrom === dayKey(new Date()) ? 'today' : dayLabel(block.bumpedFrom, false)}` : ' · Bumped'));
   if (block.missedFrom) tile.append(element('span', 'missed',
     ` · Missed ${keyDate(block.missedFrom).toLocaleDateString(undefined, { weekday: 'short' })}`));
-  if (!date || block.shelf) tile.append(element('span', 'tile-size', block.admin ? 'A' : lengthLabel(block.duration ?? block.size)));
+  if (showSize) tile.append(element('span', 'tile-size', block.admin ? 'A' : lengthLabel(block.duration ?? block.size)));
   tile.title = [block.text, planMinutes(block.pinned) != null && `Pinned at ${clock12(block.pinned)}`,
     block.done && `Done = ${block.done}`, block.next].filter(Boolean).join('\n');
   return tile;
