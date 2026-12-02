@@ -2830,9 +2830,14 @@ function scrollDuringDrag() {
   const bounds = board.getBoundingClientRect();
   if (point && point.clientX >= bounds.left && point.clientX <= bounds.right &&
       point.clientY >= bounds.top && point.clientY <= bounds.bottom) {
-    const edge = (at, low, high) => at - low < 34 ? -12 : high - at < 34 ? 12 : 0;
+    // Faster the closer to the edge: a crawl just inside the zone, about 30px a frame right at it.
+    const step = (gap) => Math.round(4 + 26 * (1 - Math.max(0, gap) / 48));
+    const edge = (at, low, high) => at < low ? 0 : at - low < 48 ? -step(at - low) : high - at < 48 ? step(high - at) : 0;
+    // Over a pinned To do list means dropping on it, so scrolling up starts just below the list.
+    const shelf = board.querySelector('.day .shelf');
+    const top = shelf ? Math.max(bounds.top, shelf.getBoundingClientRect().bottom) : bounds.top;
     const x = edge(point.clientX, bounds.left, bounds.right);
-    const y = edge(point.clientY, bounds.top, bounds.bottom);
+    const y = edge(point.clientY, top, bounds.bottom);
     if (x || y) {
       board.scrollBy(x, y);
       showDropTarget(plannerDropTarget(point, activeDrag.source));
