@@ -909,6 +909,29 @@ function savePinNow(event) {
   markEdited();
 }
 
+// Ticking Admin on an existing item saves at once, so closing the editor keeps it.
+function saveAdminNow(event) {
+  const admin = event.target.checked;
+  const sizeField = $('block-form').elements.size;
+  sizeField.disabled = admin;
+  if (admin) sizeField.value = ADMIN_MINUTES;
+  const source = editedBlock;
+  if (!source || source.fresh) return;
+  const { date, shelf } = source.target;
+  const changes = { admin: admin || undefined, size: Number(sizeField.value), duration: undefined, originalDuration: undefined, skipBreak: undefined };
+  const blocks = date ? plan.days[date].blocks : [];
+  const index = blocks.findIndex((block) => block.id === source.block.id);
+  const target = date ? { date, shelf: Boolean(shelf), before: index < 0 ? undefined : blocks[index + 1]?.id } : {};
+  const error = moveBlock(source, target, changes);
+  if (error) {
+    event.target.checked = !admin;
+    sizeField.disabled = !admin;
+    showEditorError(error);
+    return;
+  }
+  source.block = { ...source.block, ...changes };
+}
+
 function applyBlockEditor(event) {
   event.preventDefault();
   const fields = event.target.elements;
@@ -2993,11 +3016,7 @@ function startPlanner() {
   for (const input of document.querySelectorAll('input[data-scrub]')) initScrub(input);
   $('block-form').addEventListener('change', updateEditorFields);
   $('block-form').elements.pin.addEventListener('change', savePinNow);
-  $('block-form').elements.admin.addEventListener('change', (event) => {
-    const size = $('block-form').elements.size;
-    size.disabled = event.target.checked;
-    if (event.target.checked) size.value = ADMIN_MINUTES;
-  });
+  $('block-form').elements.admin.addEventListener('change', saveAdminNow);
   const itemText = $('block-form').elements.text;
   itemText.addEventListener('input', () => {
     resizeItemText(itemText);
