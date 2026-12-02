@@ -732,6 +732,9 @@ const WORKOUT_NAMES = [
 const NOT_WORKOUT = /\b(?:(?:run|bike|ride|cycle) (?:errands?|to|through|over|by|home)|commute|wash up|stretch)\b/i;
 
 function workoutName(text = '') {
+  // Starting with "easy run" or "easy bike" counts, even with a trip tacked on ("Easy run / bike to get knives").
+  if (/^\s*easy run\b/i.test(text)) return 'Easy run';
+  if (/^\s*easy bike\b/i.test(text)) return 'Bike';
   if (NOT_WORKOUT.test(text)) return '';
   return WORKOUT_NAMES.find(([, pattern]) => pattern.test(text))?.[0] ?? '';
 }
