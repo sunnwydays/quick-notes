@@ -2138,8 +2138,8 @@ function renderPlanner() {
   $('week').replaceChildren(gutter, ...columns);
   renderMealConnectors($('week'), columns);
   const selected = $('week').querySelector('.day.selected');
-  // The phone pins the To do list just under the header, which is often hidden (0 tall).
-  selected.style.setProperty('--day-head', `${selected.querySelector('.day-head').offsetHeight}px`);
+  // The To do lists pin just under the day headers, which are all one height (on a phone often hidden, 0 tall).
+  $('week').style.setProperty('--day-head', `${selected.querySelector('.day-head').offsetHeight}px`);
   selected.scrollTop = scroll;
   $('tray').querySelector('.tray-box').scrollTop = trayScroll;
   renderDropChoices();
