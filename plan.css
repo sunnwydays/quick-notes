@@ -44,13 +44,23 @@ button:disabled { opacity: .55; cursor: default; }
 /* The negative margin keeps this button from making the row taller when it appears. */
 #week-today { position: relative; z-index: 1; margin-block: -.5rem; }
 #planner {
-  display: grid; grid-template-rows: auto auto auto minmax(0, 1fr);
+  position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr);
   height: 100dvh; padding: .4rem clamp(.4rem, 1vw, 1rem) max(.3rem, env(safe-area-inset-bottom));
 }
 .masthead, .actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 #block-buffer { margin-inline-start: auto; color: #777; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
 #block-buffer:hover { color: #333; }
-.masthead { justify-content: space-between; margin-bottom: .25rem; gap: .2rem .6rem; }
+/* The header folds into a dropdown under the ☰ button so it doesn't cost a row. */
+.masthead {
+  position: absolute; z-index: 20; top: 2.6rem; left: clamp(.4rem, 1vw, 1rem); max-width: calc(100% - 1rem);
+  flex-direction: column; align-items: stretch; gap: .3rem; padding: .5rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px #172e4333;
+}
+.masthead:not(.open) { display: none; }
+.masthead .actions { flex-direction: column; align-items: stretch; gap: .2rem; }
+.masthead .actions button { text-align: start; }
+.masthead .system-actions { margin: .2rem 0 0; padding-top: .3rem; border-top: 1px solid var(--line); }
+#menu-btn[aria-expanded="true"] { background: #d8ebf5; }
 .planner-title { display: flex; align-items: baseline; gap: .55rem; }
 .planner-title h1 { font-size: clamp(1rem, 2vw, 1.35rem); }
 .dash-link { font-size: .8rem; }
@@ -81,7 +91,7 @@ button:disabled { opacity: .55; cursor: default; }
 .goal-chip.over-budget { border-bottom-color: #ab5545; }
 /* The tray sits beside the scrolling days, not inside them, so it never moves while they scroll. */
 .board {
-  grid-row: 4; min-height: 0; display: grid; gap: .45rem;
+  grid-row: 3; min-height: 0; display: grid; gap: .45rem;
   grid-template-columns: minmax(150px, 1.13fr) minmax(0, 7fr);
   --minute-height: 1.45px;
   --now: #6a4fd8;
@@ -172,8 +182,8 @@ button:disabled { opacity: .55; cursor: default; }
 .timeline { isolation: isolate; }
 .shelves-loose .shelf { position: static; max-height: none; }
 .shelf-pin {
-  grid-column: 1; grid-row: 2; position: sticky; top: var(--day-head, 0); z-index: 2; align-self: start;
-  padding: .15rem 0; border: 0; border-radius: 0; background: #f1f7fb; font-size: .8rem; filter: grayscale(1); opacity: .45;
+  grid-column: 1; grid-row: 2; align-self: start;
+  padding: .15rem 0; border: 0; border-radius: 0; background: none; font-size: .8rem; filter: grayscale(1); opacity: .45;
 }
 .shelf-pin[aria-pressed="true"] { filter: none; opacity: 1; }
 .shelf-pin:hover { opacity: 1; }
@@ -478,14 +488,7 @@ label.choice:has(input:checked) { border-color: #5b8aa6; background: #eef6fb; }
 .template-block[hidden] { display: none; }
 .template-block > button { justify-self: start; }
 @media (max-width: 700px) {
-  .masthead .actions, .system-actions { display: contents; }
-  .masthead { justify-content: flex-start; gap: .15rem .25rem; }
-  .planner-title { gap: .3rem; margin-inline-end: auto; }
-  /* One header row on a phone: the tab already says it's the planner, and the crossed-out cloud says logged out. */
-  .planner-title h1, #sync-status .sync-login { display: none; }
-  .masthead button { font-size: .85rem; }
-  .masthead button:not(.icon) { padding: .3rem .5rem; }
-  #sync-status svg { width: 20px; height: 20px; }
+  .planner-title h1 { display: none; }
   .week-overview { gap: .3rem .6rem; margin-bottom: .4rem; }
   .week-overview h2 { font-size: 1rem; }
   .goals-toggle { display: block; padding: .2rem .5rem; font-size: .85rem; }
