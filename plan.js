@@ -2119,7 +2119,7 @@ const SHELF_PIN_KEY = 'plan-shelves-pinned';
 
 function renderPlanner() {
   const end = addDays(monday, 6);
-  const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
   $('week-range').textContent = formatter.formatRange(monday, end);
   $('week-today').hidden = dayKey(monday) === dayKey(homeMonday());
   const layouts = plan.keys.map((key) => layoutDay(plan.days[key]));
