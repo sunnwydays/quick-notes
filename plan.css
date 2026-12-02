@@ -394,6 +394,10 @@ dialog .scrub input {
 .scrub-step:last-child::before { clip-path: polygon(0 0, 0 100%, 100% 50%); }
 .scrub:has(input:disabled) { opacity: .5; cursor: default; }
 .scrub-unit { position: relative; z-index: 1; color: var(--muted); font-size: .85rem; }
+#block-length { display: grid; gap: .2rem; }
+.length-row { display: flex; align-items: center; gap: .35rem; }
+.length-row .scrub { flex: 1; min-width: 0; }
+form label.admin-toggle { display: flex; align-items: center; gap: .2rem; font-weight: normal; cursor: pointer; }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
 .kind-heading { display: flex; align-items: center; gap: .25rem; }
 #kind-info { padding: 0; width: 1.5rem; height: 1.5rem; border: 0; background: transparent; color: var(--muted); }

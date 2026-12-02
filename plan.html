@@ -87,7 +87,13 @@
       <p id="block-hint" class="muted" role="status" hidden></p>
       <p id="block-where" class="muted"></p>
       <div id="block-main-row" class="field-row">
-        <label id="block-length">Length <input name="size" type="number" min="5" max="720" required data-scrub></label>
+        <div id="block-length">
+          <label for="block-size">Length</label>
+          <div class="length-row">
+            <input id="block-size" name="size" type="number" min="5" max="720" required data-scrub>
+            <label class="admin-toggle" title="Short admin task with no set length"><input name="admin" type="checkbox"> Admin</label>
+          </div>
+        </div>
         <label>Goal <select name="goal"></select></label>
       </div>
       <div id="block-when" class="field-row">

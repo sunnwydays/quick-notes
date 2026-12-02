@@ -693,6 +693,8 @@ function openBlockEditor(source, target = blockTarget(source)) {
   fields.next.value = block.next;
   fillOptions(fields.kind, Object.entries(BLOCK_KINDS), Object.hasOwn(BLOCK_KINDS, block.kind) ? block.kind : '');
   fields.size.value = block.duration ?? block.size;
+  fields.admin.checked = Boolean(block.admin);
+  fields.size.disabled = fields.admin.checked;
   const goals = plannerGoals().map((item) => [item.id, bare(item.text)]);
   if (block.goal && !goals.some(([id]) => id === block.goal)) goals.push([block.goal, 'Archived goal']);
   fillOptions(fields.goal, [['', 'No goal'], ...goals], block.goal || '');
@@ -933,12 +935,13 @@ function applyBlockEditor(event) {
   // Renaming to end in a new length sets it too; otherwise the dial decides.
   const renamed = fresh ? null : splitLength(text)?.minutes;
   const retimed = renamed && renamed !== splitLength(original.text)?.minutes ? renamed : null;
-  const size = typed.duration ?? retimed ?? Number(fields.size.value);
+  const admin = fields.admin.checked;
+  const size = admin ? ADMIN_MINUTES : typed.duration ?? retimed ?? Number(fields.size.value);
   const resized = size !== (original.duration ?? original.size);
   // Done and deadline are no longer edited here, so existing values carry over untouched.
   const changes = {
     text, next: fields.next.value.trim(), goal: fields.goal.value || withExamGoal({ text, kind: fields.kind.value || undefined }).goal || null,
-    kind: fields.kind.value || undefined,
+    kind: fields.kind.value || undefined, admin: admin || undefined,
     ...resized ? { size, duration: undefined, originalDuration: undefined, skipBreak: undefined } : {},
   };
   const unchanged = (key) => (changes[key] ?? null) === (original[key] ?? null);
@@ -989,6 +992,9 @@ function applyBlockEditor(event) {
     if (dayChanged && date) selectDay(date);
   }
 }
+
+// Admin tasks have no set length; they hold this much room when placed on a timeline.
+const ADMIN_MINUTES = 15;
 
 // Items added in the planner also land in Dash's Todo, unless they're routine filler.
 const NOT_TASKS = new Set(['free', 'buffer', 'meal', 'routine']);
@@ -1865,7 +1871,7 @@ function renderTile(block, date) {
     ? ` · Bumped from ${block.bumpedFrom === dayKey(new Date()) ? 'today' : dayLabel(block.bumpedFrom, false)}` : ' · Bumped'));
   if (block.missedFrom) tile.append(element('span', 'missed',
     ` · Missed ${keyDate(block.missedFrom).toLocaleDateString(undefined, { weekday: 'short' })}`));
-  if (!date || block.shelf) tile.append(element('span', 'tile-size', lengthLabel(block.duration ?? block.size)));
+  if (!date || block.shelf) tile.append(element('span', 'tile-size', block.admin ? 'A' : lengthLabel(block.duration ?? block.size)));
   tile.title = [block.text, planMinutes(block.pinned) != null && `Pinned at ${clock12(block.pinned)}`,
     block.done && `Done = ${block.done}`, block.next].filter(Boolean).join('\n');
   return tile;
@@ -2982,6 +2988,11 @@ function startPlanner() {
   for (const input of document.querySelectorAll('input[data-scrub]')) initScrub(input);
   $('block-form').addEventListener('change', updateEditorFields);
   $('block-form').elements.pin.addEventListener('change', savePinNow);
+  $('block-form').elements.admin.addEventListener('change', (event) => {
+    const size = $('block-form').elements.size;
+    size.disabled = event.target.checked;
+    if (event.target.checked) size.value = ADMIN_MINUTES;
+  });
   const itemText = $('block-form').elements.text;
   itemText.addEventListener('input', () => {
     resizeItemText(itemText);
