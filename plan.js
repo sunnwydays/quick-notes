@@ -2115,6 +2115,8 @@ function renderMealConnectors(week, columns) {
   for (const tile of runs.flat()) mealConnectorObserver.observe(tile);
 }
 
+const SHELF_PIN_KEY = 'plan-shelves-pinned';
+
 function renderPlanner() {
   const end = addDays(monday, 6);
   const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -2159,7 +2161,16 @@ function renderPlanner() {
     column.classList.toggle('selected', key === selectedDay);
     return column;
   });
-  $('week').replaceChildren(gutter, ...columns);
+  // On desktop the To do lists can stay pinned under the day headers or scroll away with the timeline.
+  const shelvesPinned = localStorage.getItem(SHELF_PIN_KEY) !== 'off';
+  $('week').classList.toggle('shelves-loose', !shelvesPinned);
+  const shelfPin = plannerButton('📌', () => {
+    localStorage.setItem(SHELF_PIN_KEY, shelvesPinned ? 'off' : 'on');
+    renderPlanner();
+  }, 'shelf-pin');
+  shelfPin.setAttribute('aria-pressed', String(shelvesPinned));
+  shelfPin.title = shelvesPinned ? 'Let the To do lists scroll away' : 'Keep the To do lists in view';
+  $('week').replaceChildren(gutter, shelfPin, ...columns);
   renderMealConnectors($('week'), columns);
   const selected = $('week').querySelector('.day.selected');
   // The To do lists pin just under the day headers, which are all one height (on a phone often hidden, 0 tall).
