@@ -2174,7 +2174,7 @@ function renderPlanner() {
   renderMealConnectors($('week'), columns);
   const selected = $('week').querySelector('.day.selected');
   // The To do lists pin just under the day headers, which are all one height (on a phone often hidden, 0 tall).
-  $('week').style.setProperty('--day-head', `${selected.querySelector('.day-head').offsetHeight}px`);
+  $('week').style.setProperty('--day-head', `${Math.max(...[...$('week').querySelectorAll('.day-head')].map((head) => head.offsetHeight))}px`);
   selected.scrollTop = scroll;
   $('tray').querySelector('.tray-box').scrollTop = trayScroll;
   renderDropChoices();

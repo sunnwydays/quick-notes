@@ -143,10 +143,10 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .day:last-child { border-inline-end: 1px solid var(--line); }
 .day-head {
-  position: sticky; top: 0; z-index: 2; background: #f1f7fb;
+  position: sticky; top: 0; z-index: 3; background: #f1f7fb;
   padding: .35rem .55rem; border-bottom: 2px solid #adc7d6;
 }
-.day-head:has(.day-menu:not([hidden])) { z-index: 3; }
+.day-head:has(.day-menu:not([hidden])) { z-index: 4; }
 .day:last-child .day-menu { left: auto; right: 0; }
 .day-head h3 { font-size: 1.2rem; }
 .day-title { position: relative; }
