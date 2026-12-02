@@ -398,9 +398,16 @@ dialog .scrub input {
 .scrub:has(input:disabled) { opacity: .5; cursor: default; }
 .scrub-unit { position: relative; z-index: 1; color: var(--muted); font-size: .85rem; }
 #block-length { display: grid; gap: .2rem; }
-.length-row { display: flex; align-items: center; gap: .35rem; }
+.length-row { display: flex; align-items: stretch; gap: .35rem; }
 .length-row .scrub { flex: 1; min-width: 0; }
-form label.admin-toggle { display: flex; align-items: center; gap: .2rem; font-weight: normal; cursor: pointer; }
+form label.admin-toggle {
+  display: flex; align-items: center; gap: .3rem; box-sizing: border-box; min-height: 2rem; padding: 0 .55rem;
+  border: 1px solid #a8c6d5; border-radius: 7px; background: white; color: #5a7c90;
+  font-size: .85rem; font-weight: normal; cursor: pointer; user-select: none;
+}
+.admin-toggle input { width: .95rem; height: .95rem; margin: 0; accent-color: #2c7fb8; cursor: pointer; }
+.admin-toggle:hover { border-color: #2c7fb8; }
+form label.admin-toggle:has(input:checked) { border-color: #2c7fb8; background: #e6f1f8; color: #1d5f8a; font-weight: bold; }
 .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
 .kind-heading { display: flex; align-items: center; gap: .25rem; }
 #kind-info { padding: 0; width: 1.5rem; height: 1.5rem; border: 0; background: transparent; color: var(--muted); }
