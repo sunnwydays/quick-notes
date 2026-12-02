@@ -3017,7 +3017,8 @@ function startPlanner() {
   $('block-form').addEventListener('change', updateEditorFields);
   // Scrolling over a length, goal, start, day or kind field steps it (wheel down = next / later / more).
   $('block-form').addEventListener('wheel', (event) => {
-    const field = event.target.closest?.('select, input[name="size"], input[name="time"]');
+    const field = event.target.closest?.('select, input[name="size"], input[name="time"]')
+      ?? event.target.closest?.('.scrub')?.querySelector('input[name="size"]');
     if (!field || field.disabled) return;
     const dir = Math.sign(event.deltaY);
     if (!dir) return;
