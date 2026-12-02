@@ -3015,6 +3015,28 @@ function startPlanner() {
   $('block-form').addEventListener('submit', applyBlockEditor);
   for (const input of document.querySelectorAll('input[data-scrub]')) initScrub(input);
   $('block-form').addEventListener('change', updateEditorFields);
+  // Scrolling over a length, goal, start, day or kind field steps it (wheel down = next / later / more).
+  $('block-form').addEventListener('wheel', (event) => {
+    const field = event.target.closest?.('select, input[name="size"], input[name="time"]');
+    if (!field || field.disabled) return;
+    const dir = Math.sign(event.deltaY);
+    if (!dir) return;
+    event.preventDefault();
+    if (field.tagName === 'SELECT') {
+      const next = Math.min(field.options.length - 1, Math.max(0, field.selectedIndex + dir));
+      if (next === field.selectedIndex || field.id === 'block-copy') return;
+      field.selectedIndex = next;
+    } else if (field.name === 'size') {
+      const value = Math.min(Number(field.max), Math.max(Number(field.min), (Number(field.value) || 0) + dir * 5));
+      if (value === Number(field.value)) return;
+      field.value = value;
+    } else {
+      const minutes = Math.min(1439, Math.max(0, planMinutes(field.value || '07:30') + dir * 5));
+      field.value = blockKey(minutes);
+    }
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { passive: false });
   $('block-form').elements.pin.addEventListener('change', savePinNow);
   $('block-form').elements.admin.addEventListener('change', saveAdminNow);
   const itemText = $('block-form').elements.text;
