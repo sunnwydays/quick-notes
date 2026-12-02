@@ -2261,7 +2261,7 @@ function refreshView() {
   if (!activeDrag) renderPlanner();
 }
 
-// The To do, Missed and Delete zones cover everything above the day tabs: none of it takes a drop.
+// The To do, Missed and Delete zones cover the week overview above the board: none of it takes a drop.
 // On desktop the three sit side by side around the pointer, so a block needn't travel far.
 function showDragTrash(pointerX) {
   // On a phone they stack over the whole left column instead, closer to the thumb.
@@ -2276,8 +2276,7 @@ function showDragTrash(pointerX) {
     $('drag-zones').hidden = false;
     return;
   }
-  const top = document.querySelector('.masthead').getBoundingClientRect();
-  const bottom = document.querySelector('.week-overview').getBoundingClientRect();
+  const top = document.querySelector('.week-overview').getBoundingClientRect(), bottom = top;
   Object.assign($('drag-zones').style, { left: `${top.left - 3}px`, top: `${Math.max(0, top.top - 3)}px`,
     width: `${top.width + 6}px`, height: `${Math.max(top.bottom, bottom.bottom) - Math.max(0, top.top - 3) + 3}px` });
   const width = top.width + 6, zone = Math.min(160, (width - 13) / 3), band = zone * 3 + 13;
@@ -3018,6 +3017,17 @@ function startPlanner() {
   $('week-prev').addEventListener('click', () => changePlannerWeek(addDays(monday, -7)));
   $('week-next').addEventListener('click', () => changePlannerWeek(addDays(monday, 7)));
   $('week-today').addEventListener('click', () => changePlannerWeek(homeMonday()));
+  const setMenu = (open) => {
+    $('plan-menu').classList.toggle('open', open);
+    $('menu-btn').setAttribute('aria-expanded', open);
+  };
+  $('menu-btn').addEventListener('click', () => setMenu(!$('plan-menu').classList.contains('open')));
+  // Undo and sync keep it open so they can be tapped again; anything else, or a tap outside, folds it away.
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#menu-btn, #plan-undo-btn, #sync-status')) return;
+    if (!event.target.closest('#plan-menu') || event.target.closest('a, button')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
   $('week-routine').addEventListener('click', openRoutineEditor);
   $('plan-paste').addEventListener('click', openPaste);
   $('paste-form').addEventListener('submit', applyPaste);

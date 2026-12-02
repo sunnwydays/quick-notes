@@ -22,7 +22,7 @@
 </head>
 <body>
   <main id="planner">
-    <header class="masthead">
+    <header class="masthead" id="plan-menu">
       <div class="planner-title">
         <a class="dash-link" href="./">← Dash</a>
         <h1>Week planner</h1>
@@ -37,10 +37,11 @@
           <button id="hard-refresh" class="icon" type="button" aria-label="Hard refresh" title="Hard refresh">⟳</button>
         </span>
       </div>
-    <div id="drag-zones" aria-hidden="true" hidden><div id="drag-todo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>To do</span></div><div id="drag-missed"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Missed</span></div><div id="drag-trash"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg><span>Delete</span></div></div>
     </header>
+    <div id="drag-zones" aria-hidden="true" hidden><div id="drag-todo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>To do</span></div><div id="drag-missed"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Missed</span></div><div id="drag-trash"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg><span>Delete</span></div></div>
     <div class="week-overview">
       <div class="week-nav">
+        <button id="menu-btn" class="icon" type="button" aria-label="Menu" aria-controls="plan-menu" aria-expanded="false">☰</button>
         <button id="week-prev" class="icon" type="button" aria-label="Previous week">‹</button>
         <h2 id="week-range"></h2>
         <button id="week-next" class="icon" type="button" aria-label="Next week">›</button>
