@@ -12,8 +12,7 @@ const FOLDER_WORDS = {
   Todo: ['todo', 'todos', 'to do', 'to dos', 'two do', 'too do', 'task'],
   Buy: ['buy', 'bye', 'by', 'but', 'buy a', 'bye a', 'by a', 'but a', 'buy an', 'bye an', 'by an', 'but an', 'shopping', 'shop'],
   Bring: ['bring', 'brain', 'ring', 'bring a', 'brain a', 'ring a', 'bring an', 'brain an', 'ring an', 'bring home', 'bring from home', 'pack'],
-  Thought: ['thought', 'thoughts', 'thot'],
-  Journal: ['journal', 'journal entry', 'diary', 'dear diary'],
+  Journal: ['journal', 'journal entry', 'diary', 'dear diary', 'thought', 'thoughts', 'thot'],
   'Working on': ['working on'],
   [BACK_BURNER]: ['back burner', 'backburner', 'back burn', 'back burners', 'back burning', 'bag burner', 'burner', 'back runner', 'backburn', 'background'],
   Discord: ['discord', 'this cord', 'dis cord', 'discord message', 'dm'],
@@ -23,8 +22,7 @@ const FOLDER_WORDS = {
 
 // Ways a note starts that point to a folder. Unlike folder words, they stay in the note.
 const FOLDER_CUES = {
-  Thought: ['i think', 'i feel', 'i wonder', 'i realized', 'i realised', 'i guess'],
-  Journal: ['today was', 'yesterday was', 'tonight was'],
+  Journal: ['today was', 'yesterday was', 'tonight was', 'i think', 'i feel', 'i wonder', 'i realized', 'i realised', 'i guess'],
 };
 
 // Matches the phrase at the start of a note as whole words, ignoring case, with
@@ -50,7 +48,7 @@ function folderRules() {
 
 // Folder words that also match with one typo in the first word ("brng", "bringg").
 // Only long, distinctive words, with real words that sit one letter away left out.
-const TYPO_WORDS = { Bring: 'bring', Thought: 'thought', Journal: 'journal', Buy: 'shopping', Discord: 'discord' };
+const TYPO_WORDS = { Bring: 'bring', Journal: 'journal', Buy: 'shopping', Discord: 'discord' };
 const NOT_TYPOS = ['being', 'though', 'through', 'brine', 'bling', 'bringing', 'discard'];
 
 // True when a and b differ by one insertion, deletion, substitution or swap.

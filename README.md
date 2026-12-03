@@ -13,7 +13,7 @@ Live: https://dash-notes.vercel.app
 **Add note** (the big button in the middle) files each note by its first words:
 - A folder's name or a word for it goes there and is removed: `bring blender` → `- blender` in Bring. Words, including Gboard mishearings, are in `FOLDER_WORDS` in `autofile.js`.
 - A project's own name works too.
-- `I think …` / `I feel …` → Thought, `today was …` → Journal, keeping the words (`FOLDER_CUES`).
+- `I think …` / `I feel …` / `today was …` → Journal, keeping the words; `thought …` → Journal, word removed (`FOLDER_CUES`).
 - `now call the dentist` or `asap call the dentist` → Todo as `now: call the dentist`.
 - Anything else → Todo. Schedule is never picked.
 
@@ -21,7 +21,7 @@ Live: https://dash-notes.vercel.app
 
 **Search:** the box at the top shows every note containing all the typed words, grouped by category.
 
-**Read:** tap a category to see its notes, newest first, with Delete and Replace (delete and write the next one; not in Todo, Journal, Thought, Bring, Working on or Back burner). In Todo, Bring, Working on, Back burner, Discord and projects, a tick marks a note done; swipe to delete without counting it done. Everything has Undo. **Show times** is remembered per category. Double-tap or hold a blank spot to go back.
+**Read:** tap a category to see its notes, newest first, with Delete and Replace (delete and write the next one; not in Todo, Journal, Bring, Working on or Back burner). In Todo, Bring, Working on, Back burner, Discord and projects, a tick marks a note done; swipe to delete without counting it done. Everything has Undo. **Show times** is remembered per category. Double-tap or hold a blank spot to go back.
 
 **Todo:** to-dos the planner has put on a day (today or later) sit under **Scheduled** at the bottom, soonest first, each with its day, and its time if it has one. Ones in today's To do with no time yet stay in the main list (and on the home screen), marked **Today**.
 

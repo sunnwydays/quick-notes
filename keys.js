@@ -43,7 +43,7 @@ function shortcut(key) {
   else if ((key === 'u' || key === 'ctrl+z') && !$('undo-bar').hidden && !$('undo-btn').hidden) $('undo-btn').click();
   else if (view === 'home') {
     setMenu(false);
-    // 1 to 8 are the flower's categories, clockwise from Todo at the top.
+    // 1 to 7 are the flower's categories, clockwise from Todo at the top.
     if (key === 'a' || key === 'e') openEditor(AUTO);
     else if (key === '/') $('search').focus();
     else if (key >= '1' && key <= String(FLOWER.length)) openCategory(FLOWER[key - 1]);

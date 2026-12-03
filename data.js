@@ -10,7 +10,7 @@ const SCHEDULE = 'Schedule';
 // goes to the folder its first words name (autofile.js).
 const AUTO = 'Add note';
 // In button order: clockwise round the flower from the top.
-const FLOWER = ['Todo', SCHEDULE, 'Journal', 'Working on', 'Thought', 'Discord', 'Buy', 'Bring'];
+const FLOWER = ['Todo', SCHEDULE, 'Journal', 'Working on', 'Discord', 'Buy', 'Bring'];
 // Goals set aside for later. No button of its own: it's the lower half of the
 // Working on screen, and notes move between the two with one tap (entries.js).
 const BACK_BURNER = 'Back burner';
@@ -30,7 +30,6 @@ const HIDDEN_CATEGORIES = [...PADS, PLAN_WEEK, PLAN_TEMPLATE, PLAN_GOALS];
 const ICONS = {
   Todo: 'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM8 12l3 3 5-6',
   'Working on': 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
-  Thought: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z',
   Discord: 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
   Buy: 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',
   Bring: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
@@ -43,7 +42,8 @@ const ICONS = {
 const PROJECT_ICON = 'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z';
 // Built-in categories that were renamed: old name -> new name.
 const RENAMED = {
-  'Random thought': 'Thought',
+  'Random thought': 'Journal',
+  Thought: 'Journal',
   'Bring from home': 'Bring',
 };
 // Built-in categories that were dropped. Their category row is removed so they
