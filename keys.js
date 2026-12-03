@@ -43,10 +43,14 @@ function shortcut(key) {
   else if ((key === 'u' || key === 'ctrl+z') && !$('undo-bar').hidden && !$('undo-btn').hidden) $('undo-btn').click();
   else if (view === 'home') {
     setMenu(false);
-    // 1 to 7 are the flower's categories, clockwise from Todo at the top.
+    // 1 to 8 are the flower's petals, clockwise from Todo at the top.
     if (key === 'a' || key === 'e') openEditor(AUTO);
     else if (key === '/') $('search').focus();
-    else if (key >= '1' && key <= String(FLOWER.length)) openCategory(FLOWER[key - 1]);
+    else if (key >= '1' && key <= '8') {
+      const petals = [...FLOWER.slice(0, TRANSFER_SLOT), TRANSFER, ...FLOWER.slice(TRANSFER_SLOT)];
+      if (petals[key - 1] === TRANSFER) openTransfer();
+      else openCategory(petals[key - 1]);
+    }
     else return false;
   } else if (view === 'entries') {
     // ↓ ↑ (or J K) pick a note (entries.js). X does what its tick or trash button

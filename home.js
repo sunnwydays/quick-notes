@@ -17,6 +17,20 @@ function categoryTile(cat) {
   return btn;
 }
 
+// Transfer isn't a category: its petal opens the last pad used. TRANSFER_SLOT is
+// its place among the petals, clockwise from the top.
+const TRANSFER_SLOT = 4;
+function transferTile() {
+  const btn = document.createElement('button');
+  btn.className = 'tile';
+  const name = document.createElement('span');
+  name.className = 'tile-name';
+  name.textContent = TRANSFER;
+  btn.append(categoryIcon(TRANSFER, 26), name);
+  btn.addEventListener('click', openTransfer);
+  return btn;
+}
+
 // Back burner lives on the Working on screen, and Schedule is the week planner.
 function openCategory(cat) {
   if (cat === SCHEDULE) {
@@ -33,7 +47,9 @@ function renderHome() {
   const cats = orderedCategories();
   $('projects').replaceChildren(...cats.filter((c) => !BUILT_IN.includes(c)).map(categoryTile));
   $('flower').querySelectorAll('.tile').forEach((t) => t.remove());
-  $('flower').prepend(...cats.filter((c) => FLOWER.includes(c)).map(categoryTile));
+  const tiles = cats.filter((c) => FLOWER.includes(c)).map(categoryTile);
+  tiles.splice(TRANSFER_SLOT, 0, transferTile());
+  $('flower').prepend(...tiles);
   fitGlance();
   renderSearch();
   showStatus();
@@ -168,7 +184,7 @@ $('menu').addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if ($('menu').hidden || e.target.closest('#menu, #menu-btn')) return;
   setMenu(false);
-  if (e.target.closest('#transfer-btn, #planner-link')) return;
+  if (e.target.closest('#planner-link')) return;
   e.preventDefault();
   e.stopPropagation();
 }, true);

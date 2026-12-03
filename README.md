@@ -17,7 +17,7 @@ Live: https://dash-notes.vercel.app
 - `now call the dentist` or `asap call the dentist` → Todo as `now: call the dentist`.
 - Anything else → Todo. Schedule is never picked.
 
-**Home screen:** built-in categories are circles in a "flower" round **Add note**; projects sit above them. Icons are SVG so they stay sharp on e-ink. Under the header are a few unscheduled to-dos (newest, then the oldest with its age) and today's schedule (the block on now in black). Hold a to-do to tick it (`HOLD_TO_DONE_MS`); tap the schedule to open the planner. The document icon opens **Transfer** and the calendar icon opens the **Week planner**. The ☰ menu holds **New project**, **Export**, **Help** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
+**Home screen:** built-in categories are circles in a "flower" round **Add note**; projects sit above them. Icons are SVG so they stay sharp on e-ink. Under the header are a few unscheduled to-dos (newest, then the oldest with its age) and today's schedule (the block on now in black). Hold a to-do to tick it (`HOLD_TO_DONE_MS`); tap the schedule to open the planner. **Transfer** is the petal where Thought used to be, and the calendar icon opens the **Week planner**. The ☰ menu holds **New project**, **Export**, **Help** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
 
 **Search:** the box at the top shows every note containing all the typed words, grouped by category.
 
@@ -80,7 +80,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 
 **Transfer:** three text boxes for copying text between computers, at `/#transfer/1` to `/#transfer/3`. They sync like notes (needs login on both sides), autosave a second after typing, and poll every 5 s (`PAD_POLL_MS`). **Previous** swaps in the last overwritten text (two kept, `PAD_KEEP`). No file support.
 
-**On a computer:** Esc goes back (saving in the editor); Ctrl+Enter/Ctrl+S saves; A/E opens the editor; 1–8 open the built-in categories; / searches; on the notes screen ↓↑ or J/K pick a note, X ticks, Delete deletes, R replaces, B moves to or from Back burner; T toggles times, U/Ctrl+Z undoes, ? opens Help. Single keys don't fire while typing. Full list in Help.
+**On a computer:** Esc goes back (saving in the editor); Ctrl+Enter/Ctrl+S saves; A/E opens the editor; 1–8 open the petals; / searches; on the notes screen ↓↑ or J/K pick a note, X ticks, Delete deletes, R replaces, B moves to or from Back burner; T toggles times, U/Ctrl+Z undoes, ? opens Help. Single keys don't fire while typing. Full list in Help.
 
 **Back up:** **Export** downloads every note as `.txt`; **Copy all** copies a category.
 

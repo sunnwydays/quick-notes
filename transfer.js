@@ -28,7 +28,9 @@ for (const [i] of PADS.entries()) {
   $('pad-tabs').append(tab);
 }
 
-$('transfer-btn').addEventListener('click', () => go({ view: 'transfer', pad: padIndex }, padHash(padIndex)));
+function openTransfer() {
+  go({ view: 'transfer', pad: padIndex }, padHash(padIndex));
+}
 
 function padHash(i) {
   return `#transfer/${i + 1}`;
