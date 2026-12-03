@@ -491,5 +491,6 @@ test('totals the week training by zone 2, hard and strength', () => {
     { text: 'Zone 2 bike', start: 600, until: 660 }, { text: 'Long run', start: 900, until: 990 },
     { text: 'Upper', start: 1000, until: 1060 }, { text: 'Bike to school', start: 480, until: 500 }, { text: 'Study 345', start: 700, until: 800 },
     { text: 'Zone 2', shelf: true, size: 45 },
-  ]), [['Zone 2', 195], ['Strength', 60]]);
+    { text: 'Long run to get knives', start: 1100, until: 1190 }, { text: 'Throw', start: 1200, until: 1230 },
+  ]), [['Zone 2', 315], ['Strength', 60]]);
 });

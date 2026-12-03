@@ -709,6 +709,7 @@ const WORKOUT_NAMES = [
   ['Full body', /\bfull[- ]body\b/i],
   ['Ulti', /\b(?:ulti(?:mate)?|frisbee|tuc|drop[- ]?in|pickup ulti)\b/i],
   ['Long run', /\blong run\b/i],
+  ['Throw', /\bthrow(?:ing|s)?\b/i],
   ['Intervals', /\b(?:intervals?|repeats|track workout|fartlek|vo2(?: ?max)?)\b/i],
   ['Tempo', /\b(?:tempo|threshold)\b/i],
   ['Sprints', /\b(?:sprints?|strides)\b/i],
@@ -735,6 +736,8 @@ function workoutName(text = '') {
   // Starting with "easy run" or "easy bike" counts, even with a trip tacked on ("Easy run / bike to get knives").
   if (/^\s*easy run\b/i.test(text)) return 'Easy run';
   if (/^\s*easy bike\b/i.test(text)) return 'Bike';
+  // "Long run to get knives" is still the long run, not a trip.
+  if (/^\s*long run\b/i.test(text)) return 'Long run';
   if (NOT_WORKOUT.test(text)) return '';
   return WORKOUT_NAMES.find(([, pattern]) => pattern.test(text))?.[0] ?? '';
 }
@@ -748,7 +751,7 @@ function dayWorkouts(blocks) {
 
 // Which weekly training total each workout counts toward. Plain runs and rides are easy aerobic work.
 const TRAINING_GROUPS = {
-  'Zone 2': ['Zone 2', 'Bike', 'Easy run', 'Run', 'Long run', 'Swim', 'Hike'],
+  'Zone 2': ['Zone 2', 'Bike', 'Easy run', 'Run', 'Long run', 'Throw', 'Swim', 'Hike'],
   Hard: ['Intervals', 'Tempo', 'Sprints', 'Hills', 'Race', 'Ulti', 'Basketball', 'Soccer', 'Badminton', 'Tennis'],
   Strength: ['Upper', 'Legs', 'Full body', 'Gym', 'Climb'],
 };
