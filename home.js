@@ -25,7 +25,7 @@ function transferTile() {
   btn.className = 'tile';
   const name = document.createElement('span');
   name.className = 'tile-name';
-  name.textContent = TRANSFER;
+  name.textContent = TRANSFER_LABEL;
   btn.append(categoryIcon(TRANSFER, 26), name);
   btn.addEventListener('click', openTransfer);
   return btn;

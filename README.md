@@ -79,7 +79,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 - **Skip one break.** If skipping the dragged session's outgoing break makes it fit, choose **Skip break this time**. For example, Dinner ends at 6:05 PM and Workout starts at 6:30 PM. A 35-minute practice needs at least 25 minutes. Keeping its five-minute break leaves only 20 minutes. Skipping the break schedules practice from 6:05 to 6:30.
 - **Keep the remainder.** After a squeeze, **Keep remaining minutes in To do** puts the leftover time on that day's shelf and makes the two portions independently sized sessions. Otherwise the original estimate stays available for a future move. **Undo** reverses the latest change.
 
-**Transfer:** three text boxes for copying text between computers, at `/#transfer/1` to `/#transfer/3`. They sync like notes (needs login on both sides), autosave a second after typing, and poll every 5 s (`PAD_POLL_MS`). **Previous** swaps in the last overwritten text (two kept, `PAD_KEEP`). No file support.
+**Blank** (code name Transfer): three text boxes for copying text between computers, at `/#blank/1` to `/#blank/3` (`#transfer/N` still works). They sync like notes (needs login on both sides), autosave a second after typing, and poll every 5 s (`PAD_POLL_MS`). **Previous** swaps in the last overwritten text (two kept, `PAD_KEEP`). No file support.
 
 **On a computer:** Esc goes back (saving in the editor); Ctrl+Enter/Ctrl+S saves; A/E opens the editor; 1–8 open the petals; / searches; on the notes screen ↓↑ or J/K pick a note, X ticks, Delete deletes, R replaces, B moves to or from Back burner; T toggles times, U/Ctrl+Z undoes, ? opens Help. Single keys don't fire while typing. Full list in Help.
 

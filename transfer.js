@@ -33,12 +33,12 @@ function openTransfer() {
 }
 
 function padHash(i) {
-  return `#transfer/${i + 1}`;
+  return `#blank/${i + 1}`;
 }
 
 // The pad (0-based) the address names, or -1.
 function padFromHash() {
-  const m = /^#transfer\/(\d+)$/.exec(location.hash);
+  const m = /^#(?:blank|transfer)\/(\d+)$/.exec(location.hash);
   return m && m[1] >= 1 && m[1] <= PADS.length ? m[1] - 1 : -1;
 }
 
@@ -63,7 +63,7 @@ window.addEventListener('hashchange', () => {
 });
 
 function renderTransfer() {
-  setLabel($('transfer-title'), TRANSFER);
+  setLabel($('transfer-title'), TRANSFER_LABEL);
   showPadStatus();
   showPadPrevious();
   [...$('pad-tabs').children].forEach((tab, i) => tab.setAttribute('aria-pressed', i === padIndex));
