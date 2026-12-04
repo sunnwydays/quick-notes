@@ -1893,8 +1893,6 @@ function renderTile(block, date, { showSize = !date || block.shelf } = {}) {
   tile.append(element('span', 'tile-title', tileTitle(block.text)));
   if (block.bumped) tile.append(element('span', 'bumped', block.bumpedFrom
     ? ` · Bumped from ${block.bumpedFrom === dayKey(new Date()) ? 'today' : dayLabel(block.bumpedFrom, false)}` : ' · Bumped'));
-  if (block.missedFrom) tile.append(element('span', 'missed',
-    ` · Missed ${keyDate(block.missedFrom).toLocaleDateString(undefined, { weekday: 'short' })}`));
   if (showSize) tile.append(element('span', 'tile-size', block.admin ? 'A' : lengthLabel(block.duration ?? block.size)));
   tile.title = [block.text, planMinutes(block.pinned) != null && `Pinned at ${clock12(block.pinned)}`,
     block.first && `Start: ${block.first}`, block.done && `Done when: ${block.done}`, block.next && `Next: ${block.next}`]
