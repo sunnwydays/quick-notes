@@ -477,7 +477,6 @@ function moveBlock(source, target, changes = {}, { copy = false } = {}) {
     // A duplicate is its own block: no link to the note and no progress carried over.
     changed.id = newId();
     changed.todoId = null;
-    changed.done = '';
     delete changed.actualStart;
     delete changed.actualUntil;
   }
@@ -690,6 +689,8 @@ function openBlockEditor(source, target = blockTarget(source)) {
   const timed = Boolean(date && !shelf);
   const fields = $('block-form').elements;
   fields.text.value = block.text;
+  fields.first.value = block.first ?? '';
+  fields.done.value = block.done ?? '';
   fields.next.value = block.next;
   fillOptions(fields.kind, Object.entries(BLOCK_KINDS), Object.hasOwn(BLOCK_KINDS, block.kind) ? block.kind : '');
   fields.size.value = block.duration ?? block.size;
@@ -961,13 +962,12 @@ function applyBlockEditor(event) {
   const admin = fields.admin.checked;
   const size = admin ? ADMIN_MINUTES : typed.duration ?? retimed ?? Number(fields.size.value);
   const resized = size !== (original.duration ?? original.size);
-  // Done and deadline are no longer edited here, so existing values carry over untouched.
   const changes = {
-    text, next: fields.next.value.trim(), goal: fields.goal.value || withExamGoal({ text, kind: fields.kind.value || undefined }).goal || null,
+    text, first: fields.first.value.trim(), done: fields.done.value.trim(), next: fields.next.value.trim(), goal: fields.goal.value || withExamGoal({ text, kind: fields.kind.value || undefined }).goal || null,
     kind: fields.kind.value || undefined, admin: admin || undefined,
     ...resized ? { size, duration: undefined, originalDuration: undefined, skipBreak: undefined } : {},
   };
-  const unchanged = (key) => (changes[key] ?? null) === (original[key] ?? null);
+  const unchanged = (key) => (changes[key] || null) === (original[key] || null);
   const textOnly = Object.keys(changes).every(unchanged);
   if (!fresh && textOnly && !relocated) {
     if (!pinChanged) {
@@ -1897,7 +1897,8 @@ function renderTile(block, date, { showSize = !date || block.shelf } = {}) {
     ` · Missed ${keyDate(block.missedFrom).toLocaleDateString(undefined, { weekday: 'short' })}`));
   if (showSize) tile.append(element('span', 'tile-size', block.admin ? 'A' : lengthLabel(block.duration ?? block.size)));
   tile.title = [block.text, planMinutes(block.pinned) != null && `Pinned at ${clock12(block.pinned)}`,
-    block.done && `Done = ${block.done}`, block.next].filter(Boolean).join('\n');
+    block.first && `Start: ${block.first}`, block.done && `Done when: ${block.done}`, block.next && `Next: ${block.next}`]
+    .filter(Boolean).join('\n');
   return tile;
 }
 

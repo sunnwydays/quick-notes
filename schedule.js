@@ -212,6 +212,16 @@ function emptyDay() {
   return { template: '', wake: '07:30', blocks: [] };
 }
 
+// A block's lines as the planner writes them: the title with an optional "(done = …)",
+// a "Start: …" line, then its Next lines.
+function blockParts(lines) {
+  const [head = '', ...more] = lines.map((line) => line.replace(/⁠/g, ''));
+  const [, title, done] = /^(.*?)\s*\(done = (.*)\)$/.exec(head) || [];
+  const startAt = more.findIndex((line) => /^start\s*:/i.test(bare(line)));
+  const first = startAt < 0 ? '' : bare(more[startAt]).replace(/^start\s*:\s*/i, '');
+  return { title: title ?? head, done: done || '', first, next: more.filter((_, i) => i !== startAt) };
+}
+
 function dayFromSchedule(entry) {
   const day = emptyDay();
   if (!entry) return day;
@@ -219,13 +229,13 @@ function dayFromSchedule(entry) {
   day.imported = true;
   day.blocks = parsed.intro.map((line, i) => planBlock(`${entry.id}-s${i}`, line, { shelf: true }));
   for (const [i, block] of parsed.blocks.entries()) {
-    const [line, ...more] = block.lines;
-    const [, title, done] = /^(.*?)\s*\(done = (.*)\)$/.exec(line) || [];
-    day.blocks.push(planBlock(`${entry.id}-b${i}`, (title ?? line) || 'Untitled block', {
+    const { title, done, first, next } = blockParts(block.lines);
+    day.blocks.push(planBlock(`${entry.id}-b${i}`, title || 'Untitled block', {
       duration: block.until > block.start ? (block.end == null ? Math.min(45, block.until - block.start) : block.until - block.start) : 45,
       importedStart: block.start,
-      done: done || '',
-      next: more.join('\n'),
+      first,
+      done,
+      next: next.join('\n'),
     }));
   }
   return day;
@@ -252,6 +262,7 @@ function scheduleText(key, day) {
   for (const block of blocks) {
     const text = block.done ? `${block.text} (done = ${block.done})` : block.text;
     lines.push(`${blockKey(block.start)}-${blockKey(block.until)} ${scheduleProse(text)}`);
+    if (block.first) lines.push(scheduleNoteLine(`Start: ${block.first}`, 'Start'));
     for (const line of (block.next || '').split('\n').filter((line) => line.trim())) lines.push(scheduleNoteLine(line, 'Next'));
   }
   return lines.join('\n');
@@ -384,9 +395,28 @@ function homeBlockLine(b, state) {
   time.textContent = clock(b.start, true, true);
   const text = document.createElement('span');
   text.className = 'glance-text';
-  text.textContent = b.lines.find(Boolean) || '';
+  text.textContent = blockParts(b.lines).title;
   line.append(time, text);
   return line;
+}
+
+// Under the block on now: its Start, Done when and Next lines, drawn as part of it.
+function homeDetailLines(b) {
+  const { first, done, next } = blockParts(b.lines);
+  return [['Start', first], ['Done', done], ['Next', next.map(bare).filter(Boolean).join(' ')]]
+    .filter(([, value]) => value)
+    .map(([label, value]) => {
+      const line = document.createElement('div');
+      line.className = 'glance-block now detail';
+      const name = document.createElement('span');
+      name.className = 'glance-label';
+      name.textContent = label;
+      const text = document.createElement('span');
+      text.className = 'glance-text';
+      text.textContent = value;
+      line.append(name, text);
+      return line;
+    });
 }
 
 function renderHomeSchedule() {
@@ -408,9 +438,10 @@ function renderHomeSchedule() {
     const prev = (i >= 0 ? blocks.slice(0, i) : blocks.filter((b) => b.until <= nowMin)).pop();
     const later = i >= 0 ? blocks.slice(i + 1) : blocks.filter((b) => b.start > nowMin);
     if (prev) box.append(line(prev, 'done'));
-    if (i >= 0) box.append(line(blocks[i], 'now'));
+    const details = i >= 0 ? homeDetailLines(blocks[i]) : [];
+    if (i >= 0) box.append(line(blocks[i], 'now'), ...details);
     else box.append(textLine('glance-free', later.length ? `Free until ${clock(later[0].start, true, true)}` : 'Done for today.'));
-    for (const b of later.slice(0, glanceLines - (prev ? 2 : 1))) box.append(line(b, ''));
+    for (const b of later.slice(0, Math.max(0, glanceLines - (prev ? 2 : 1) - details.length))) box.append(line(b, ''));
   }
   const marks = blocks.flatMap((b) => [b.start, b.until]).filter((m) => m > nowMin);
   const at = Math.min(DAY_END, ...marks);

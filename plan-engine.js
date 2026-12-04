@@ -190,7 +190,7 @@ function applyWake(day, wake) {
 
 function planBlock(id, text, fields = {}) {
   return { id, text, size: 45, shelf: false, goal: null, tier: 'medium', pinned: null,
-    todoId: null, done: '', next: '', ...fields };
+    todoId: null, first: '', done: '', next: '', ...fields };
 }
 
 function editDay({ pinLayout, ...day }, blocks, preserveRestack = false) {

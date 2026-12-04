@@ -90,6 +90,9 @@
         </div>
         <label>Goal <select name="goal"></select></label>
       </div>
+      <label>Start <input name="first" autocomplete="off" placeholder="First action, e.g. open Q3c, write the first line"></label>
+      <label>Done when <input name="done" autocomplete="off" placeholder="e.g. Q3c finished, Q5 attempted"></label>
+      <label>Next <input name="next" autocomplete="off" placeholder="First step for the next block"></label>
       <div id="block-when" class="field-row">
         <label>Day <select id="block-day" name="day"></select></label>
         <label id="block-start">Starts <input name="time" type="time"></label>
@@ -103,7 +106,6 @@
       <details id="block-more">
         <summary>More</summary>
         <div class="more-fields">
-          <label>Next <input name="next" placeholder="First step for the next block"></label>
           <div class="field-row">
             <div>
               <div class="kind-heading">

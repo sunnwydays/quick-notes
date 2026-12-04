@@ -207,6 +207,11 @@ button.todo-line.primary .todo-age { color: #fff; }
 .glance-text { flex: 1; min-width: 0; font-family: Literata, Georgia, serif; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .glance-block.now { background: #000; color: #fff; }
 .glance-block.done { color: #555; }
+/* Start, Done and Next sit under the block on now as part of its black bar. */
+.glance-block.now:has(+ .detail) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.glance-block.detail { border-radius: 0; }
+.glance-block.detail:not(:has(+ .detail)) { border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.glance-label { flex: none; width: 3.4em; font-size: 14px; font-weight: 700; }
 .glance-free { font-size: 15px; font-weight: 700; }
 /* Bigger and more spaced out when there's spare height on a phone (fitGlance in home.js). */
 .todo-line, .glance-text { font-size: var(--glance-font, 19px); }
