@@ -83,7 +83,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 
 **On a computer:** Esc goes back (saving in the editor); Ctrl+Enter/Ctrl+S saves; A/E opens the editor; 1–8 open the petals; / searches; on the notes screen ↓↑ or J/K pick a note, X ticks, Delete deletes, R replaces, B moves to or from Back burner; T toggles times, U/Ctrl+Z undoes, ? opens Help. Single keys don't fire while typing. Full list in Help.
 
-**Back up:** **Export** downloads every note as `.txt`; **Copy all** copies a category.
+**Back up:** **Export** downloads every note as `.txt`; **Copy all** copies the notes showing in the open list, one bullet each.
 
 **Sync:** ☰ → **Log in** with your email and the emailed code, once per device. Optional; without it notes stay on the device. The cloud icon shows sync state; logged out, it reads **Log in** and tapping it opens login.
 

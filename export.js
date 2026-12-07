@@ -19,10 +19,18 @@ function downloadExport() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// The notes on screen, in order: folded or past ones are left out until shown.
+function listText() {
+  return [...$('entries-list').querySelectorAll('.entry p')]
+    .map((p) => p.textContent.trim())
+    .map((text) => (text.startsWith('-') ? text : BULLET + text))
+    .join('\n');
+}
+
 $('export-btn').addEventListener('click', downloadExport);
 $('copy-btn').addEventListener('click', () => {
   navigator.clipboard
-    .writeText(exportText())
-    .then(() => alert('Copied all notes.'))
+    .writeText(listText())
+    .then(() => alert('Copied.'))
     .catch(() => alert('Copy failed. Use Export in the menu on the home screen instead.'));
 });
