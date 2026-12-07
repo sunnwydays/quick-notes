@@ -384,12 +384,14 @@ dialog::backdrop { background: #26465e42; }
 .editor-head { display: flex; align-items: center; gap: .2rem; }
 .editor-head h2 { flex: 1; margin: 0; }
 dialog form, #event-fields { display: grid; gap: .55rem; }
-form label { display: grid; gap: .2rem; font-size: .9rem; font-weight: bold; }
+form label { display: grid; gap: .2rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
 dialog input:not([type="checkbox"]), dialog select, #block-form textarea, #login input {
   min-width: 0; min-height: 2rem; border: 1px solid #a8c6d5; border-radius: 7px; padding: .2rem .4rem;
-  background: white;
+  background: white; font-size: .95rem; font-weight: normal; color: #172e43;
 }
 #block-form textarea { width: 100%; overflow-wrap: anywhere; resize: none; }
+/* The item's name is what the editor is about, so it alone reads as a title. */
+#block-form textarea[name="text"] { font-size: 1.1rem; font-weight: 600; }
 #paste-form textarea { box-sizing: border-box; width: 100%; resize: vertical; min-height: 12rem; border: 1px solid #a8c6d5; border-radius: 7px; padding: .4rem; font: inherit; }
 .scrub {
   --shift: 0px;
@@ -404,7 +406,7 @@ dialog input:not([type="checkbox"]), dialog select, #block-form textarea, #login
 .scrub.dragging { border-color: #2c7fb8; }
 dialog .scrub input {
   position: relative; z-index: 1; width: 4ch; min-height: 0; padding: 0; border: 0;
-  border-radius: 0; background: transparent; text-align: right; font-weight: bold; cursor: inherit; -moz-appearance: textfield;
+  border-radius: 0; background: transparent; text-align: right; font-weight: 600; cursor: inherit; -moz-appearance: textfield;
 }
 .scrub input:focus { cursor: text; outline: none; }
 .scrub:focus-within { border-color: #2c7fb8; cursor: text; }
@@ -450,13 +452,13 @@ form label.admin-toggle:has(input:checked) { border-color: #2c7fb8; background: 
 .pin-toggle:has(input:checked) span { filter: none; opacity: 1; }
 .pin-toggle:has(input:focus-visible) { outline: 2px solid currentColor; }
 #block-where, #block-hint { margin: -.25rem 0 0; }
-#block-more summary { cursor: pointer; font-size: .9rem; font-weight: bold; color: var(--muted); }
+#block-more summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .more-fields { display: grid; gap: .55rem; margin-top: .45rem; padding-top: .55rem; border-top: 1px solid #dbe6ec; }
-form label.check { display: flex; align-items: center; gap: .35rem; }
+form label.check { display: flex; align-items: center; gap: .35rem; font-size: .9rem; color: inherit; }
 .choices { display: grid; gap: .3rem; }
 form label.choice {
   display: grid; grid-template-columns: auto 1fr; gap: .1rem .5rem; align-items: start;
-  padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 7px; font-weight: normal;
+  padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 7px; font-size: .9rem; font-weight: normal; color: inherit;
 }
 label.choice:has(input:checked) { border-color: #5b8aa6; background: #eef6fb; }
 .choice input { grid-row: span 2; margin-top: .2rem; }
