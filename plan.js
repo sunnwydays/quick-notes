@@ -91,6 +91,7 @@ function openPlannerWeek() {
   const keys = Array.from({ length: 7 }, (_, i) => dayKey(addDays(monday, i)));
   const saved = plannerNote(PLAN_WEEK, key);
   const goals = plannerNote(PLAN_GOALS, key);
+  const trayNote = plannerNote(PLAN_WEEK, TRAY_KEY);
   const schedules = schedulesForWeek(keys);
   const sources = {};
   const days = {};
@@ -110,9 +111,21 @@ function openPlannerWeek() {
   planSnap = null;
   plan = { key, keys, days, sources, schedules, version: saved?.entry.id ?? null, dirtyDays: new Set(), scheduleDirty: new Set(),
     budgets: goals?.value || {}, goalVersion: goals?.entry.id ?? null, goalsDirty: false,
-    tray: Array.isArray(saved?.value.tray?.week) ? saved.value.tray.week : [], trayDirty: false,
+    tray: trayNote ? trayNote.value.blocks ?? [] : oldWeekTrays(), trayVersion: trayNote?.entry.id ?? null, trayDirty: !trayNote,
     savedDates: new Set(Object.keys(saved?.value.days || {})) };
   sweepMissedToTray();
+}
+
+// To Do is one tray shared by every week, saved as its own note.
+const TRAY_KEY = 'tray';
+
+// Before the shared tray, each week kept its own: gather them all once.
+function oldWeekTrays() {
+  const blocks = new Map();
+  for (const { value } of plannerNotes(PLAN_WEEK).values()) {
+    for (const block of Array.isArray(value.tray?.week) ? value.tray.week : []) if (!blocks.has(block.id)) blocks.set(block.id, block);
+  }
+  return [...blocks.values()];
 }
 
 // A to-do left undone on its day (still on the shelf once the day is over) moves to the week tray.
@@ -171,6 +184,11 @@ function saveWeek({ ask = true } = {}) {
     $('plan-status').textContent = 'A newer goal budget arrived. Reopen the week before saving.';
     return;
   }
+  const trayVersion = plannerNote(PLAN_WEEK, TRAY_KEY);
+  if (plan.trayDirty && (trayVersion?.entry.id ?? null) !== plan.trayVersion) {
+    $('plan-status').textContent = 'A newer To Do tray arrived. Reopen the week before saving.';
+    return;
+  }
   const schedules = schedulesForWeek(plan.keys);
   const notes = [];
   const days = { ...plan.days };
@@ -206,9 +224,14 @@ function saveWeek({ ask = true } = {}) {
     }
     sources[key] = entry?.id ?? null;
   }
-  const text = JSON.stringify({ key: plan.key, value: { days, sources, tray: { week: plan.tray } } });
+  const text = JSON.stringify({ key: plan.key, value: { days, sources } });
   const weekNote = text !== previous?.entry.text ? plannerEntry(PLAN_WEEK, text, previous?.entry) : null;
   if (weekNote) notes.push(weekNote);
+  let trayNote = null;
+  if (plan.trayDirty) {
+    const text = JSON.stringify({ key: TRAY_KEY, value: { blocks: plan.tray } });
+    if (text !== trayVersion?.entry.text) notes.push(trayNote = plannerEntry(PLAN_WEEK, text, trayVersion?.entry));
+  }
   let goalNote = null;
   if (plan.goalsDirty) {
     const text = JSON.stringify({ key: plan.key, value: plan.budgets });
@@ -235,7 +258,7 @@ function saveWeek({ ask = true } = {}) {
   // Keep the open week (and its Undo history) instead of reopening it from the saved notes.
   Object.assign(plan, { days, sources, schedules: schedulesForWeek(plan.keys), savedDates: new Set(plan.keys),
     version: weekNote?.id ?? plan.version, goalVersion: goalNote?.id ?? goalVersion?.entry.id ?? null,
-    trayDirty: false, goalsDirty: false });
+    trayVersion: trayNote?.id ?? trayVersion?.entry.id ?? null, trayDirty: false, goalsDirty: false });
   plan.dirtyDays.clear();
   plan.scheduleDirty.clear();
   if (!activeDrag) renderPlanner();
@@ -705,7 +728,7 @@ function openBlockEditor(source, target = blockTarget(source)) {
   fields.pin.checked = Boolean(block.pinned);
   fields.time.value = timed ? start : '';
   const end = blockKey(planMinutes(start) + blockDuration(block));
-  $('block-where').textContent = !date ? 'This week tray' : `${dayLabel(date)} · ${timed ? `${clock12(start)}–${clock12(end)}` : 'To do'}`;
+  $('block-where').textContent = !date ? 'To Do tray' : `${dayLabel(date)} · ${timed ? `${clock12(start)}–${clock12(end)}` : 'To do'}`;
   // Existing items can move to another day or time from here; a new one only shows the time it was drawn at.
   const existing = !source.fresh;
   fillOptions(fields.day, [['', 'To do (no day)'], ...plan.keys.map((key) => [key, dayLabel(key)])], date || '');
