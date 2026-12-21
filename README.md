@@ -21,7 +21,7 @@ Live: https://dash-notes.vercel.app
 
 **Search:** the box at the top shows every note containing all the typed words, grouped by category.
 
-**Read:** tap a category to see its notes, newest first, with Delete and Replace (delete and write the next one; not in Todo, Journal, Bring, Working on or Back burner). In Todo, Bring, Working on, Back burner, Discord and projects, a tick marks a note done; swipe to delete without counting it done. Everything has Undo. **Show times** is remembered per category. Double-tap or hold a blank spot to go back.
+**Read:** tap a category to see its notes, newest first, with Delete and Replace (delete and write the next one; not in Todo, Journal, Bring, Working on or Back burner). In Todo, Bring, Working on, Back burner, Discord and projects, a tick marks a note done; swipe to delete without counting it done. Everything has Undo; close its banner with × or a sideways swipe. **Show times** is remembered per category. Double-tap or hold a blank spot to go back.
 
 **Todo:** to-dos the planner has put on a day (today or later) sit under **Scheduled** at the bottom, soonest first, each with its day, and its time if it has one. Ones in today's To do with no time yet stay in the main list (and on the home screen), marked **Today**.
 

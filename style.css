@@ -160,10 +160,16 @@ body.still-held * { user-select: none !important; -webkit-user-select: none !imp
 /* Pinned to the bottom of the screen; the page gets extra room so the banner never covers the last thing on it. */
 #undo-bar {
   position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 616px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; align-items: center; gap: 8px;
   background: #000; color: #fff; border-radius: 12px; padding: 8px 8px 8px 16px;
+  touch-action: none; user-select: none; -webkit-user-select: none;
 }
+#undo-msg { flex: 1; min-width: 0; }
 #undo-bar button { min-height: 44px; padding: 4px 16px; font-weight: 700; }
+#undo-bar #undo-close {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 44px; padding: 0; border: 0; background: none; color: inherit;
+}
 body:has(#undo-bar:not([hidden])) > section { padding-bottom: 88px; }
 
 /* Search box on the home screen, small, on the sync icon's row (it's rarely used);

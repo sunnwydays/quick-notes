@@ -153,3 +153,6 @@ function onSwipe(el, action) {
   });
   el.addEventListener('touchcancel', reset);
 }
+
+// The Undo banner can cover text above the keyboard, so it swipes away too.
+onSwipe($('undo-bar'), hideUndo);

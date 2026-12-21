@@ -93,7 +93,7 @@ for (const btn of document.querySelectorAll('.back')) {
 // ---------- undo ----------
 // Deleting a note or discarding a draft happens straight away, with an Undo
 // banner instead of a confirm dialog. Only the latest action can be undone, and
-// the banner goes away when the screen changes.
+// the banner goes away when the screen changes, or with its × or a sideways swipe.
 
 let undoAction = null;
 let pendingUndo = null; // [message, action] to show after the next popstate
@@ -116,3 +116,6 @@ $('undo-btn').addEventListener('click', () => {
   hideUndo();
   action();
 });
+$('undo-close').addEventListener('click', hideUndo);
+// Using the banner leaves the text box focused, so the keyboard stays up.
+$('undo-bar').addEventListener('mousedown', (e) => e.preventDefault());
