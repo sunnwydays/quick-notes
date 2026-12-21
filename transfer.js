@@ -149,6 +149,8 @@ function pollPads() {
 setInterval(pollPads, PAD_POLL_MS);
 window.addEventListener('focus', pollPads);
 
+$('blank-btn').addEventListener('click', openTransfer);
+
 $('pad-copy-btn').addEventListener('click', () => {
   navigator.clipboard
     .writeText(padBox.value)

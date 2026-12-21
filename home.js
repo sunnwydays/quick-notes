@@ -184,7 +184,7 @@ $('menu').addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if ($('menu').hidden || e.target.closest('#menu, #menu-btn')) return;
   setMenu(false);
-  if (e.target.closest('#planner-link')) return;
+  if (e.target.closest('#blank-btn, #planner-link')) return;
   e.preventDefault();
   e.stopPropagation();
 }, true);
