@@ -248,9 +248,6 @@ button.todo-line.primary .todo-age { color: #fff; }
   position: sticky; top: 0; z-index: 1; background: #fff;
   display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-bottom: 12px;
 }
-#sync-status { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; }
-#sync-status .sync-login { font-weight: bold; text-decoration: underline; white-space: nowrap; }
-#sync-status svg { display: block; }
 #blank-btn, #planner-link, #menu-btn {
   display: flex; align-items: center; justify-content: center;
   flex: none; width: 48px; min-height: 48px; padding: 0; border: 0; color: inherit;
@@ -260,7 +257,7 @@ button.todo-line.primary .todo-age { color: #fff; }
 /* Phones: the search shares the row with the buttons, widening over them
    while it has focus. */
 @media (max-width: 440px) {
-  .sync-row:has(.search-row:focus-within) > :is(#sync-status, #blank-btn, #planner-link, #menu-btn) { display: none; }
+  .sync-row:has(.search-row:focus-within) > :is(#blank-btn, #planner-link, #menu-btn) { display: none; }
   .sync-row .search-row { margin-right: 4px; }
   .sync-row .search-row:focus-within { margin-right: 0; }
 }
@@ -271,6 +268,12 @@ button.todo-line.primary .todo-age { color: #fff; }
 }
 #menu button { border: 0; border-radius: 0; text-align: left; padding: 10px 20px; }
 #menu button + button { border-top: 2px solid #000; }
+/* Sync state: the cloud, then the same thing in words (sync.js puts them in title).
+   The menu has its own Log in button, so the cloud's label is left out. */
+#sync-status { display: flex; align-items: center; gap: 10px; max-width: 280px; font-size: 16px; }
+#sync-status::after { content: attr(title); }
+#sync-status svg { flex: none; width: 28px; height: 28px; }
+#sync-status .sync-login { display: none; }
 
 #help h2 { margin: 20px 0 6px; font-size: 22px; }
 #help p, #help ul { margin: 0 0 8px; }

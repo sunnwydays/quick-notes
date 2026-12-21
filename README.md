@@ -17,7 +17,7 @@ Live: https://dash-notes.vercel.app
 - `now call the dentist` or `asap call the dentist` → Todo as `now: call the dentist`.
 - Anything else → Todo. Schedule is never picked.
 
-**Home screen:** built-in categories are circles in a "flower" round **Add note**; projects sit above them. Icons are SVG so they stay sharp on e-ink. Under the header are a few unscheduled to-dos (newest, then the oldest with its age) and today's schedule (the block on now in black). Hold a to-do to tick it (`HOLD_TO_DONE_MS`); tap the schedule to open the planner. **Transfer** is the petal where Thought used to be, and the header icons open **Blank** (the page) and the **Week planner** (the calendar). The ☰ menu holds **New project**, **Export**, **Help** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
+**Home screen:** built-in categories are circles in a "flower" round **Add note**; projects sit above them. Icons are SVG so they stay sharp on e-ink. Under the header are a few unscheduled to-dos (newest, then the oldest with its age) and today's schedule (the block on now in black). Hold a to-do to tick it (`HOLD_TO_DONE_MS`); tap the schedule to open the planner. **Transfer** is the petal where Thought used to be, and the header icons open **Blank** (the page) and the **Week planner** (the calendar). The ☰ menu holds **New project**, **Export**, **Help**, the sync status, **Hard refresh** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
 
 **Search:** the box at the top shows every note containing all the typed words, grouped by category.
 
@@ -85,7 +85,7 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 
 **Back up:** **Export** downloads every note as `.txt`; **Copy all** copies the notes showing in the open list, one bullet each.
 
-**Sync:** ☰ → **Log in** with your email and the emailed code, once per device. Optional; without it notes stay on the device. The cloud icon shows sync state; logged out, it reads **Log in** and tapping it opens login.
+**Sync:** ☰ → **Log in** with your email and the emailed code, once per device. Optional; without it notes stay on the device. The cloud in the ☰ menu shows sync state; logged out, tapping it opens login.
 
 **Offline:** works with no internet after the first load; changes sync later. For offline voice typing, download Gboard's offline speech pack.
 
