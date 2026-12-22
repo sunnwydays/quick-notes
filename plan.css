@@ -41,6 +41,8 @@ button:disabled { opacity: .55; cursor: default; }
 /* Bigger week arrows: the tap target spills into the surrounding space, so nothing moves apart. */
 .week-nav .icon { position: relative; font-size: 1.6rem; line-height: .75; }
 .week-nav .icon::after { content: ''; position: absolute; top: 50%; left: 50%; width: 3rem; height: 3rem; translate: -50% -50%; }
+/* Above the previous-week arrow's spilled tap target, with a gap so the two aren't mistapped. */
+#week-home { position: relative; z-index: 1; display: flex; padding: .3rem; margin: -.3rem .5rem -.3rem 0; color: inherit; }
 /* The negative margin keeps this button from making the row taller when it appears. */
 #week-today { position: relative; z-index: 1; margin-block: -.5rem; }
 #planner {
