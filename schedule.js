@@ -186,8 +186,18 @@ function datedScheduleKey(heading) {
   return date.getDate() === Number(day) && WEEKDAYS[date.getDay()] === weekday.toLowerCase() ? dayKey(date) : null;
 }
 
-// Dated headings keep their day when edited later. Short headings count from the save date.
+// Parsing every saved schedule over and over is slow once there are thousands,
+// so each note's day is worked out once.
+const scheduleDays = new Map();
+
 function scheduleDay(entry) {
+  const id = `${entry.createdAt}\n${entry.text}`;
+  if (!scheduleDays.has(id)) scheduleDays.set(id, readScheduleDay(entry));
+  return scheduleDays.get(id);
+}
+
+// Dated headings keep their day when edited later. Short headings count from the save date.
+function readScheduleDay(entry) {
   const saved = new Date(entry.createdAt);
   const head = parseSchedule(entry.text).head;
   const exact = datedScheduleKey(head);
@@ -304,11 +314,17 @@ function scheduledTodos(skipWeek = null) {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const ahead = new Map();
   const gone = new Map();
+  // The newest schedule for each day, as scheduleOn finds it, built in one pass.
+  const schedules = new Map();
+  for (const entry of entriesFor(SCHEDULE)) {
+    const key = scheduleDay(entry);
+    if (!schedules.has(key)) schedules.set(key, entry);
+  }
   for (const [week, { value }] of plannerNotes(PLAN_WEEK)) {
     if (week === skipWeek) continue;
     for (const [key, day] of Object.entries(value.days || {})) {
       if (!Array.isArray(day?.blocks) || !day.blocks.some((block) => block.todoId)) continue;
-      const schedule = scheduleOn(key);
+      const schedule = schedules.get(key);
       const stale = (schedule?.id ?? null) !== (value.sources?.[key] ?? null);
       const times = new Map(layoutDay(day).blocks.map((block) => [block.id, block]));
       for (const block of day.blocks) {
