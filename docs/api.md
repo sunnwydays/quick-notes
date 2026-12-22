@@ -52,6 +52,7 @@ Live notes, newest first. All parameters are optional.
 ```
 
 - Before adding to a list, read it (`GET /api/notes?category=Buy`) so you also catch duplicates worded differently.
+- Pick the `category` from what Sunny means, and send just the item: "I need to buy oat milk" is `{"text": "oat milk", "category": "Buy"}`.
 - One note per line, at most 10 lines per call.
 - Without `category`, the first words pick it (`bring blender` goes to Bring as `blender`, a project's name goes to that project), else `Todo`.
 - `Journal` saves all of `text` as one entry.
