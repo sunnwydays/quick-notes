@@ -6,7 +6,7 @@
 // Only the app's own files are handled. Sync requests to Supabase go straight
 // to the network, so the app never sees stale notes from the cache.
 
-const CACHE = 'quick-notes-v25';
+const CACHE = 'quick-notes-v26';
 const FILES = [
   './',
   'index.html',
@@ -70,6 +70,8 @@ async function changed(cached, fresh) {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  // API responses (api/) are live data, never cached.
+  if (new URL(e.request.url).pathname.startsWith('/api/')) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       let cached = await cache.match(e.request, { ignoreSearch: true });

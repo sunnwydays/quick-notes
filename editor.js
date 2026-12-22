@@ -58,13 +58,8 @@ function saveDraft() {
   localStorage.setItem(DRAFT_KEY, JSON.stringify({ cat: current.cat, text: textarea.value }));
 }
 
-// A note already in its category isn't added again. Notes count as the same
-// ignoring case, spacing, the bullet and a full stop at the end (Gboard sometimes
-// adds one). Schedules are compared by changesSchedule instead.
-function noteKey(text) {
-  return text.replace(/^-\s*/, '').replace(/[\s.!?,]+$/, '').replace(/\s+/g, ' ').toLowerCase();
-}
-
+// Notes count as the same by noteKey (autofile.js). Schedules are compared by
+// changesSchedule instead.
 function alreadySaved(cat, text) {
   return cat !== SCHEDULE && entriesFor(cat).some((e) => noteKey(e.text) === noteKey(text));
 }

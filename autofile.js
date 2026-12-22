@@ -4,6 +4,17 @@
 
 const DEFAULT_FOLDER = 'Todo';
 
+// The API (api/_lib/dash.js) loads this file without data.js, so fill in the
+// constants it needs. In the browser they're already defined.
+if (typeof BUILT_IN === 'undefined') {
+  Object.assign(globalThis, {
+    BACK_BURNER: 'Back burner',
+    BUILT_IN: ['Todo', 'Schedule', 'Journal', 'Working on', 'Discord', 'Buy', 'Bring', 'Back burner'],
+    SCHEDULE: 'Schedule',
+    BULLET: '- ',
+  });
+}
+
 // Words that name a folder, including ways Gboard hears them. They're taken off
 // the note. Entries for a folder that doesn't exist (a removed project) are skipped.
 // A project's own name works without listing it ("ai tutor" for ai-tutor), so
@@ -33,8 +44,8 @@ function phrasePattern(phrase) {
   return new RegExp(`^${words.join('[\\s_-]+')}(?![\\p{L}\\p{N}])[\\s,.:;!?-]*`, 'iu');
 }
 
-function folderRules() {
-  const names = categoryNames().filter((c) => c !== SCHEDULE);
+function folderRules(allNames) {
+  const names = allNames.filter((c) => c !== SCHEDULE);
   const rules = [];
   const add = (cat, phrase, keep) => {
     if (names.includes(cat)) rules.push({ cat, phrase, keep });
@@ -63,12 +74,12 @@ function oneTypoApart(a, b) {
 
 // The folder for one line of the text box, and the note to save there. A folder
 // word on its own ("- bring") isn't taken off, since that would leave nothing.
-function fileNote(line) {
+function fileNote(line, names = categoryNames()) {
   const [, bullet, text] = line.match(/^(-\s*)?(.*)$/s);
   const prefix = bullet ? BULLET : '';
   const urgent = text.match(/^(?:now|asap)(?![\p{L}\p{N}])[\s,.:;!?-]+(\S.*)$/isu);
   if (urgent) return { cat: DEFAULT_FOLDER, text: `${prefix}now: ${urgent[1]}` };
-  for (const { cat, phrase, keep } of folderRules()) {
+  for (const { cat, phrase, keep } of folderRules(names)) {
     const match = text.match(phrasePattern(phrase));
     if (!match) continue;
     if (keep) return { cat, text: prefix + text };
@@ -78,7 +89,6 @@ function fileNote(line) {
   const [, first, rest] = text.match(/^([\p{L}]+)[\s,.:;!?-]*(.*)$/su) || [];
   const word = first && first.toLowerCase();
   if (rest && !NOT_TYPOS.includes(word) && word.length >= 4) {
-    const names = categoryNames();
     for (const [cat, target] of Object.entries(TYPO_WORDS)) {
       if (names.includes(cat) && oneTypoApart(word, target)) return { cat, text: prefix + rest };
     }
@@ -119,4 +129,15 @@ function latestNotes() {
   return data.entries
     .filter((e) => !e.deletedAt && e.category !== SCHEDULE && !HIDDEN_CATEGORIES.includes(e.category))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// A note already in its category isn't added again. Notes count as the same
+// ignoring case, spacing, the bullet and a full stop at the end (Gboard sometimes
+// adds one). Schedules are compared by changesSchedule instead.
+function noteKey(text) {
+  return text.replace(/^-\s*/, '').replace(/[\s.!?,]+$/, '').replace(/\s+/g, ' ').toLowerCase();
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { fileNote, stripLead, stripTrailingPeriods, noteKey };
 }

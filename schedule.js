@@ -451,11 +451,20 @@ function renderHomeSchedule() {
   }, ms);
 }
 
-// Timers stall while the app is in the background, so catch up on return.
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && $('home-schedule') && !current) renderHomeSchedule();
-});
+// The API (api/_lib/dash.js) loads this file without a page.
+if (typeof document !== 'undefined') {
+  // Timers stall while the app is in the background, so catch up on return.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && $('home-schedule') && !current) renderHomeSchedule();
+  });
 
-$('home-schedule')?.addEventListener('click', () => {
-  location.href = 'plan.html';
-});
+  $('home-schedule')?.addEventListener('click', () => {
+    location.href = 'plan.html';
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    parseSchedule, blockParts, bare, clock, dayKey, keyDate, addDays, datedScheduleHeading, scheduleDay, scheduledTodos, openTodos,
+  };
+}
