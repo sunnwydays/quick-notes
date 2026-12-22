@@ -152,14 +152,27 @@ Deletes set `deletedAt` (a tombstone) so they can sync; `dirty` means not upload
 
 Lets an assistant (Meta Muse) read and add notes, tick off and move them, and read the schedule; endpoints are in [docs/api.md](docs/api.md). The app itself doesn't use it. It runs as Vercel functions with no dependencies, reusing `autofile.js`, `schedule.js` and `plan-engine.js`.
 
-Set these in Vercel (project `quick-notes` → Settings → Environment Variables), then redeploy:
+### Setting it up
 
-| Name | Value |
-| --- | --- |
-| `SUPABASE_SECRET_KEY` | Supabase `job-tracker` → Project Settings → API Keys → Secret key |
-| `DASH_USER_ID` | Supabase → Authentication → Users → your UUID |
-| `DASH_API_KEYS` | `name:token` pairs, comma-separated, e.g. `muse:…`. Make a token with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `DASH_TIMEZONE` | `America/Toronto` |
+1. **Get the Supabase values:** in the `job-tracker` project, copy the secret key (Project Settings → API Keys, `sb_secret_…`) and your user UUID (Authentication → Users).
+2. **Make a key for Muse:**
+   ```sh
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+3. **Add to Vercel** (project `quick-notes` → Settings → Environment Variables):
+
+   | Name | Value |
+   | --- | --- |
+   | `SUPABASE_SECRET_KEY` | the secret key |
+   | `DASH_USER_ID` | your user UUID |
+   | `DASH_API_KEYS` | `muse:` followed by the key from step 2 (more callers: `muse:…,other:…`) |
+   | `DASH_TIMEZONE` | `America/Toronto` |
+
+4. **Redeploy** (Deployments → latest → ⋯ → Redeploy), since variables only apply to new deploys.
+5. **Tell Muse:** give it [docs/api.md](docs/api.md) and ask it to connect. Enter the key from step 2, without `muse:`, only in its secure key prompt, never in chat.
+6. **Check:** ask Muse to add a test note, move it to Back burner, tick it off and read today's schedule.
+
+Never commit either key. To revoke Muse, remove its pair from `DASH_API_KEYS` and redeploy.
 
 Tests: `node --test tests/api.test.mjs`.
 
