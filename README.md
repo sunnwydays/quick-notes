@@ -118,6 +118,7 @@ Plain HTML, CSS and JS: no framework, no build step. The JS files are plain `<sc
 | `style.css` | E-ink friendly: black on white, big targets, no shadows or animations. |
 | `sw.js` | Service worker caching the app for offline. |
 | `manifest.json`, `icons/`, `fonts/` | PWA metadata, icons, Atkinson Hyperlegible and Literata. |
+| `api/` | The REST API's Vercel functions; the shared code is `api/_lib/dash.js`. |
 
 **Data** lives in `localStorage` under `quicknotes`:
 
@@ -146,6 +147,21 @@ Deletes set `deletedAt` (a tombstone) so they can sync; `dirty` means not upload
 **Sync:** tables `qn_entries` and `qn_categories` in the Supabase project `job-tracker` (`schema.sql`). RLS limits each account to its own rows, so the publishable key in `sync.js` is safe. Plain `fetch`, no library. Each sync pushes `dirty` rows, pulls rows with `synced_at` after the cursor (`quicknotes-sync`), and merges: notes are a union by id with deletes winning; categories take the newer `updatedAt`. Triggers enforce the same rules server-side. Sync runs on open, on focus, on reconnect, every minute while the page is visible and after each change, never blocks the UI, and failures just stay `dirty`. Tabs share `localStorage`, so storage is re-read before saving after a network wait ([docs/two-tabs-sync-bug.md](docs/two-tabs-sync-bug.md)).
 
 **Login:** Supabase emails a one-time code (`/auth/v1/otp`, `create_user: false`; the Magic Link template must include `{{ .Token }}`), verified at `/auth/v1/verify`. The session is kept in `quicknotes-auth` and refreshed automatically. Sign-ups are off. Logging in marks every local row dirty so existing notes merge in.
+
+## REST API
+
+Lets an assistant (Meta Muse) read and add notes, tick off and move them, and read the schedule; endpoints are in [docs/api.md](docs/api.md). The app itself doesn't use it. It runs as Vercel functions with no dependencies, reusing `autofile.js`, `schedule.js` and `plan-engine.js`.
+
+Set these in Vercel (project `quick-notes` → Settings → Environment Variables), then redeploy:
+
+| Name | Value |
+| --- | --- |
+| `SUPABASE_SECRET_KEY` | Supabase `job-tracker` → Project Settings → API Keys → Secret key |
+| `DASH_USER_ID` | Supabase → Authentication → Users → your UUID |
+| `DASH_API_KEYS` | `name:token` pairs, comma-separated, e.g. `muse:…`. Make a token with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `DASH_TIMEZONE` | `America/Toronto` |
+
+Tests: `node --test tests/api.test.mjs`.
 
 ## Discord sender
 
