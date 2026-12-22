@@ -86,6 +86,7 @@ function renderEntries(cat, fresh = false) {
   setLabel($('entries-title'), cat);
   const box = $('entries-list');
   box.replaceChildren();
+  box.classList.toggle('todos', cat === 'Todo');
   const list = document.createElement('div');
   if (cat === 'Todo') appendTodos(list);
   else appendEntries(list, cat);
