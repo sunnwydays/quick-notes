@@ -393,7 +393,10 @@ function supabase(env = process.env) {
 // ---------- requests ----------
 
 // DASH_API_KEYS is "name:token,name:token", one per caller. Missing means no one.
-function authorized(header, keys = process.env.DASH_API_KEYS || '') {
+// The snip-to-cal bar's key has its own variable, since Vercel won't show the old value to add to.
+const allKeys = () => [process.env.DASH_API_KEYS, process.env.DASH_API_KEY_BAR].filter(Boolean).join(',');
+
+function authorized(header, keys = allKeys()) {
   const [, given] = /^Bearer\s+(\S+)\s*$/i.exec(header || '') || [];
   if (!given) return false;
   const hash = (s) => crypto.createHash('sha256').update(s).digest();

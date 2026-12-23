@@ -48,6 +48,12 @@ test('only a listed Bearer key gets in', async () => {
   assert.equal((await call(handler, { headers: { authorization: 'Bearer nope' } })).statusCode, 401);
   const headers = { authorization: 'Bearer abc123' };
   assert.equal((await call(handler, { headers })).statusCode, 200);
+  const bar = { authorization: 'Bearer bar789' };
+  assert.equal((await call(handler, { headers: bar })).statusCode, 401);
+  process.env.DASH_API_KEY_BAR = 'bar789';
+  assert.equal((await call(handler, { headers: bar })).statusCode, 200);
+  assert.equal((await call(handler, { headers })).statusCode, 200);
+  delete process.env.DASH_API_KEY_BAR;
   assert.equal((await call(handler, { headers, method: 'DELETE' })).statusCode, 405);
   const posting = endpoint({ POST: postNotes }, () => fakeDb());
   assert.equal((await call(posting, { headers, method: 'POST', body: '{bad' })).statusCode, 400);
