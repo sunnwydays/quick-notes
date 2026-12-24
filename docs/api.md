@@ -81,6 +81,18 @@ Ticks notes off. At most 5 ids per call.
 
 Check `errors` (`[{ "id": "...", "error": "..." }]`) even on `200`.
 
+## POST /api/notes/restore
+
+Takes back a tick. Same body and limit as `complete`. Each note returns as a copy with a new id, since a delete is final.
+
+```json
+{ "restored": [{ "id": "...", "category": "Buy", "text": "- eggs", "createdAt": "..." }], "errors": [] }
+```
+
+## POST /api/notes/remove
+
+Takes back an add. Same body and limit as `complete`. Answers `{ "removed": [...], "errors": [] }`.
+
 ## POST /api/notes/move
 
 Allowed: `Todo` → `Back burner`, `Working on` → `Back burner`, `Back burner` → `Working on`. The note gets a new id.

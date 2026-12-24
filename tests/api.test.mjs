@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { endpoint, authorized, getCategories, getNotes, postNotes, completeNotes, moveNote, getSchedule } = require('../api/_lib/dash.js');
+const { endpoint, authorized, getCategories, getNotes, postNotes, completeNotes, restoreNotes, removeNotes, moveNote, getSchedule } = require('../api/_lib/dash.js');
 
 const note = (id, category, text, createdAt = '2026-01-05T12:00:00.000Z') => ({ id, category, text, createdAt });
 
@@ -16,6 +16,12 @@ function fakeDb(notes = [], projects = ['ai-tutor']) {
     entries: async (cats) => live().filter((r) => cats.includes(r.category)),
     byId: async (ids) => live().filter((r) => ids.includes(r.id)),
     insert: async (added) => rows.push(...added.map((n) => ({ ...n }))),
+    doneById: async (ids) => rows.filter((r) => r.how === 'done' && ids.includes(r.id)),
+    retag: async (id) => {
+      const row = rows.find((r) => r.id === id && r.how === 'done');
+      if (row) row.how = 'undone';
+      return Boolean(row);
+    },
     remove: async (id, how) => {
       const row = live().find((r) => r.id === id);
       if (row) row.how = how;
@@ -175,4 +181,23 @@ test('the schedule is read on Toronto days', async () => {
   });
   assert.deepEqual(days[1].blocks, []);
   await assert.rejects(getSchedule({ db, query: { date: '2026-02-30' } }), { status: 400 });
+});
+
+test('a tick can be taken back once, as a copy', async () => {
+  const db = fakeDb([note('a', 'Buy', '- creatine'), note('b', 'Buy', '- oats')]);
+  await completeNotes({ db, body: { ids: ['a'] } });
+  const out = await restoreNotes({ db, body: { ids: ['a', 'b'] } });
+  assert.deepEqual(out.restored.map((n) => [n.text, n.createdAt]), [['- creatine', '2026-01-05T12:00:00.000Z']]);
+  assert.notEqual(out.restored[0].id, 'a');
+  assert.equal(out.errors[0].id, 'b');
+  assert.equal(db.rows[0].how, 'undone');
+  assert.equal((await restoreNotes({ db, body: { ids: ['a'] } })).restored.length, 0);
+});
+
+test('an added note can be removed, but not one the API could not add', async () => {
+  const db = fakeDb([note('a', 'Buy', '- creatine'), note('s', 'Schedule', 'plan')]);
+  const out = await removeNotes({ db, body: { ids: ['a', 's'] } });
+  assert.deepEqual(out.removed.map((n) => n.id), ['a']);
+  assert.equal(out.errors[0].id, 's');
+  assert.equal(db.rows[0].how, 'undone');
 });

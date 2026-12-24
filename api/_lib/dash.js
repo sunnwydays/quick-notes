@@ -227,11 +227,12 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-// The live note with this id, if the API may check it off or move it.
-async function findNotes(db, ids) {
+// The live note with this id, if the API may check it off or move it (or, for
+// `allowed` 'writable', if it could have added it).
+async function findNotes(db, ids, allowed = 'checkable') {
   const list = await categoryList(db);
   const rows = await db.byId(ids);
-  const ok = new Set(list.filter((c) => c.checkable).map((c) => c.name));
+  const ok = new Set(list.filter((c) => c[allowed]).map((c) => c.name));
   return (id) => {
     const note = rows.find((e) => e.id === id);
     if (!note) throw new ApiError(404, 'No live note with this id');
@@ -240,26 +241,75 @@ async function findNotes(db, ids) {
   };
 }
 
-async function completeNotes({ body, db }) {
+// The ids of a request that changes notes.
+function idList(body) {
   const ids = body.ids ?? (body.id === undefined ? [] : [body.id]);
   if (!Array.isArray(ids) || !ids.length || ids.some((id) => typeof id !== 'string' || !id)) {
     throw new ApiError(400, 'Send id or ids');
   }
   if (ids.length > ID_CAP) throw new ApiError(400, `At most ${ID_CAP} ids per call`);
-  const find = await findNotes(db, ids);
-  const completed = [];
+  return [...new Set(ids)];
+}
+
+// Runs change(id) for each, collecting the ones that couldn't be.
+async function each(ids, change) {
+  const done = [];
   const errors = [];
-  for (const id of new Set(ids)) {
+  for (const id of ids) {
     try {
-      const note = find(id);
-      if (!(await db.remove(id, 'done'))) throw new ApiError(404, 'No live note with this id');
-      completed.push(publicNote(note));
+      done.push(await change(id));
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
       errors.push({ id, error: err.message });
     }
   }
-  return { completed, errors };
+  return { done, errors };
+}
+
+async function completeNotes({ body, db }) {
+  const ids = idList(body);
+  const find = await findNotes(db, ids);
+  const { done, errors } = await each(ids, async (id) => {
+    const note = find(id);
+    if (!(await db.remove(id, 'done'))) throw new ApiError(404, 'No live note with this id');
+    return publicNote(note);
+  });
+  return { completed: done, errors };
+}
+
+// Undo of a tick. A delete is final (schema.sql), so like the app's Undo this
+// brings the note back as a copy and re-tags the old row 'undone'.
+async function restoreNotes({ body, db }) {
+  const ids = idList(body);
+  const list = await categoryList(db);
+  const ok = new Set(list.filter((c) => c.checkable).map((c) => c.name));
+  const rows = await db.doneById(ids);
+  const { done, errors } = await each(ids, async (id) => {
+    const note = rows.find((e) => e.id === id);
+    if (!note) throw new ApiError(404, 'No ticked-off note with this id');
+    if (!ok.has(note.category)) throw new ApiError(403, "Notes in this category can't be changed");
+    // The copy goes in first, so a failure can't lose the note.
+    const copy = { ...publicNote(note), id: newId() };
+    await db.insert([copy]);
+    if (!(await db.retag(id))) {
+      await db.remove(copy.id, 'undone');
+      throw new ApiError(404, 'No ticked-off note with this id');
+    }
+    return copy;
+  });
+  return { restored: done, errors };
+}
+
+// Undo of an add.
+async function removeNotes({ body, db }) {
+  const ids = idList(body);
+  const find = await findNotes(db, ids, 'writable');
+  const { done, errors } = await each(ids, async (id) => {
+    const note = find(id);
+    if (!(await db.remove(id, 'undone'))) throw new ApiError(404, 'No live note with this id');
+    return publicNote(note);
+  });
+  return { removed: done, errors };
 }
 
 // A move is a new copy plus a delete, as in the app (entries.js moveEntry). The
@@ -373,11 +423,23 @@ function supabase(env = process.env) {
     async byId(ids) {
       return (await all(`${select}&${mine}&id=in.${inList(ids)}&order=id`)).map(fromRow);
     },
+    async doneById(ids) {
+      return (await all(`${select}&user_id=eq.${encodeURIComponent(user)}&deleted_how=eq.done&id=in.${inList(ids)}&order=id`))
+        .map(fromRow);
+    },
     async insert(notes) {
       await rest('POST', 'qn_entries', notes.map((n) => ({
         id: n.id, user_id: user, category: n.category, text: n.text,
         created_at: n.createdAt, updated_at: n.createdAt, deleted_at: null, deleted_how: null,
       })));
+    },
+    // True if a ticked-off note is now tagged 'undone'.
+    async retag(id) {
+      const filter = `id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(user)}&deleted_how=eq.done`;
+      const rows = await rest('PATCH', `qn_entries?${filter}`, {
+        deleted_how: 'undone', updated_at: new Date().toISOString(),
+      });
+      return rows.length > 0;
     },
     // True if a live note was deleted.
     async remove(id, how) {
@@ -442,4 +504,4 @@ function endpoint(methods, makeDb = supabase) {
   };
 }
 
-module.exports = { endpoint, authorized, supabase, getCategories, getNotes, postNotes, completeNotes, moveNote, getSchedule };
+module.exports = { endpoint, authorized, supabase, getCategories, getNotes, postNotes, completeNotes, restoreNotes, removeNotes, moveNote, getSchedule };
