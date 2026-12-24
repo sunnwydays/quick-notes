@@ -41,6 +41,22 @@ function openCategory(cat) {
   go({ view: 'entries', cat });
 }
 
+// #list/Buy opens that list, for links from outside the app (the PC bar).
+function listFromHash() {
+  const m = /^#list\/(.+)$/.exec(location.hash);
+  if (!m) return null;
+  const wanted = decodeURIComponent(m[1]).toLowerCase();
+  return categoryNames().find((n) => n.toLowerCase() === wanted) || null;
+}
+
+// An address typed into the same tab.
+window.addEventListener('hashchange', () => {
+  const cat = listFromHash();
+  if (!cat) return;
+  history.replaceState(current, '', location.pathname + location.search);
+  openCategory(cat);
+});
+
 // Projects go in their own zigzag on top. The eight built-ins are the petals of a
 // "flower" around Add note, where the thumb rests (CSS places them in FLOWER order).
 function renderHome() {

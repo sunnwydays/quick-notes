@@ -1,8 +1,9 @@
 // ---------- startup ----------
 
 // A reload can leave us on an old history entry; always start from home, with
-// the address cleaned, so a Transfer address opens on top of home.
+// the address cleaned, so a Transfer or list address opens on top of home.
 const hashPad = padFromHash();
+const hashList = listFromHash();
 history.replaceState(null, '', location.pathname + location.search);
 render(null);
 
@@ -17,6 +18,7 @@ try {
 } catch {}
 
 if (hashPad >= 0) go({ view: 'transfer', pad: hashPad }, padHash(hashPad));
+if (hashList) openCategory(hashList);
 
 sync();
 

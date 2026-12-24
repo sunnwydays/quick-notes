@@ -48,6 +48,8 @@ No new material after that, early night
 
 The **calendar icon** on home opens it. Drag a Todo onto a day to commit to it, or into the timeline to give it a time. It saves itself and syncs as normal Schedule notes. Details, including how dragging and breaks work: [docs/planner.md](docs/planner.md).
 
+**Lists** have addresses too: `/#list/Buy` opens Buy on top of home (any list name, any case). The Snip to Cal bar links to these.
+
 **Blank** (code name Transfer): three text boxes for copying text between computers, at `/#blank/1` to `/#blank/3` (`#transfer/N` still works). They sync like notes (needs login on both sides), autosave a second after typing, and poll every 5 s (`PAD_POLL_MS`). **Previous** swaps in the last overwritten text (two kept, `PAD_KEEP`). No file support.
 
 **On a computer:** Esc goes back, Ctrl+Enter saves, 1–8 open categories, / searches, ? opens Help with the full list.
