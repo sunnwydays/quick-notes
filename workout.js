@@ -1,6 +1,7 @@
 // ---------- workout ----------
 // The workouts to look at in the gym, one day at a time. To change them, edit
-// WORKOUTS below. Each exercise is its name, then any alternatives.
+// WORKOUTS below. Each exercise is its name, then any alternatives;
+// a plain string is a header.
 const WORKOUTS = {
   Upper: {
     A: [
@@ -24,10 +25,12 @@ const WORKOUTS = {
   },
   Physio: {
     '': [
+      'Knee',
       ['Banded internal knee rotation single-leg step-down'],
       ['Single-leg Spanish squats'],
       ['Leg extension iso holds'],
       ['Backward uphill treadmill walk'],
+      'McGill big 3',
       ['McGill curl-up'],
       ['Side plank'],
       ['Bird dog'],
@@ -63,14 +66,20 @@ function renderWorkout() {
     ...(days.length > 1 ? days.map((d) => workoutButton(d, d === day, () => { workoutView.days[tab] = d; })) : []),
   );
   const list = WORKOUTS[tab][day];
-  if (list.some((ex) => ex.length > 1)) {
+  if (list.some((ex) => Array.isArray(ex) && ex.length > 1)) {
     const toggle = workoutButton('Alternatives', alts, () => { workoutView.alts = !alts; });
     toggle.className = 'alts';
     $('workout-days').append(toggle);
   }
   $('workout-list').replaceChildren(
-    ...list.map(([name, ...others]) => {
+    ...list.map((ex) => {
       const item = document.createElement('li');
+      if (typeof ex === 'string') {
+        item.className = 'head';
+        item.textContent = ex;
+        return item;
+      }
+      const [name, ...others] = ex;
       item.textContent = name;
       if (alts && others.length) {
         const or = document.createElement('small');
