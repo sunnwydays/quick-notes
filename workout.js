@@ -42,6 +42,26 @@ const WORKOUTS = {
       ['Leg extension iso holds', 'McGill curl-up'],
     ],
   },
+  Sprint: {
+    Track: [
+      ['Jog and leg swings: 8 min'],
+      ['A-skips', 'B-skips', 'Carioca', 'High knees'],
+      ['Build-ups: 3 (60, 75, 85%)'],
+      ['10 m starts: 5 reps, 90 s rest'],
+      ['Flying 20 m: 3 reps, 3 min rest'],
+      ['Cool-down: 5 min'],
+    ],
+    Field: [
+      ['Jog, leg swings and A-skips: 8 min'],
+      ['Build-ups: 3'],
+      ['10 m starts: 4 reps'],
+      ['Sprint 10 m, stop within 5 m: 4 reps'],
+      ['Curves: 2 each way'],
+      ['Zigzag, 45°: 4 reps'],
+      ['90° cuts: 3 each leg'],
+      ['180° chop stops: 2 each leg'],
+    ],
+  },
 };
 
 // The tab, each tab's day and the Alternatives toggle stay as they were left, on this device.
