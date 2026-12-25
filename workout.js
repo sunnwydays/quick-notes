@@ -27,6 +27,10 @@ const WORKOUTS = {
       ['Banded internal knee rotation single-leg step-down'],
       ['Single-leg Spanish squats'],
       ['Leg extension iso holds'],
+      ['Backward uphill treadmill walk'],
+      ['McGill curl-up'],
+      ['Side plank'],
+      ['Bird dog'],
     ],
   },
 };
