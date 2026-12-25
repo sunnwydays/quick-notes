@@ -19,7 +19,7 @@ const WORKOUTS = {
     ],
   },
   Legs: {
-    A: [['Squats'], ['RDLs'], ['Hack squats'], ['Leg curl'], ['Calf raise'], ['Tib raise'], ['Abs']],
+    A: [['Squats'], ['RDLs'], ['Hack squats'], ['Leg curl'], ['Calf raise'], ['Tib raise'], ['Pallof press / Woodchops']],
     B: [['Power clean'], ['Bulgarian split squats'], ['Nordic curls']],
   },
   Physio: {
