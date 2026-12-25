@@ -17,7 +17,7 @@ Live: https://dash-notes.vercel.app
 - `now call the dentist` or `asap call the dentist` → Todo as `now: call the dentist`.
 - Anything else → Todo. Schedule is never picked.
 
-**Home screen:** categories circle **Add note**, with projects above them. The header shows a few unscheduled to-dos (hold to tick) and today's schedule (tap to open the planner). The header icons open **Blank** and the **Week planner**; ☰ holds **New project**, **Export**, **Help**, sync, **Hard refresh** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
+**Home screen:** categories circle **Add note**, with projects above them. The header shows a few unscheduled to-dos (hold to tick) and today's schedule (tap to open the planner). The **Workout** circle shows the gym days (edit them in `workout.js`). The header icons open **Blank** and the **Week planner**; ☰ holds **New project**, **Export**, **Help**, sync, **Hard refresh** and **Log in**. Help's text lives in `index.html`, so update it when behaviour changes.
 
 **Search:** the box at the top shows every note containing all the typed words, grouped by category.
 
@@ -66,7 +66,7 @@ Plain HTML, CSS and JS: no framework, no build step. The JS files are plain `<sc
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The six screens as `<section>`s (one shown at a time), plus Help's text. |
+| `index.html` | The seven screens as `<section>`s (one shown at a time), plus Help's text. |
 | `data.js` | Constants, saved data (`data`) and helpers. |
 | `views.js` | Screen switching, history/back, Undo banner, reload after deploy. |
 | `gestures.js` | Hold-and-release, double-tap and hold-to-go-back. |
@@ -76,6 +76,7 @@ Plain HTML, CSS and JS: no framework, no build step. The JS files are plain `<sc
 | `search.js` | Search. |
 | `entries.js` | Notes screen. |
 | `transfer.js` | Transfer pads (hidden categories `Transfer 1`–`3`). |
+| `workout.js` | The gym workouts and their screen. |
 | `schedule.js` | Schedule parsing and the home schedule column. |
 | `plan.html`, `plan.css`, `plan.js` | Week planner, tray, templates and budgets. |
 | `plan-engine.js` | Timing and restacking shared by the planner and Schedule. |

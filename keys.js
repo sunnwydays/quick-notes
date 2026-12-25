@@ -47,8 +47,8 @@ function shortcut(key) {
     if (key === 'a' || key === 'e') openEditor(AUTO);
     else if (key === '/') $('search').focus();
     else if (key >= '1' && key <= '8') {
-      const petals = [...FLOWER.slice(0, TRANSFER_SLOT), TRANSFER, ...FLOWER.slice(TRANSFER_SLOT)];
-      if (petals[key - 1] === TRANSFER) openTransfer();
+      const petals = [...FLOWER.slice(0, WORKOUT_SLOT), WORKOUT, ...FLOWER.slice(WORKOUT_SLOT)];
+      if (petals[key - 1] === WORKOUT) go({ view: 'workout' });
       else openCategory(petals[key - 1]);
     }
     else return false;

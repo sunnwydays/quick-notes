@@ -47,6 +47,9 @@ function render(state) {
     if (state.pad !== undefined) padIndex = state.pad;
     renderTransfer();
     show('transfer');
+  } else if (state.view === 'workout') {
+    renderWorkout();
+    show('workout');
   } else if (state.view === 'login') {
     show('login');
   } else if (state.view === 'help') {

@@ -17,17 +17,17 @@ function categoryTile(cat) {
   return btn;
 }
 
-// Transfer isn't a category: its petal opens the last pad used. TRANSFER_SLOT is
-// its place among the petals, clockwise from the top.
-const TRANSFER_SLOT = 4;
-function transferTile() {
+// Workout isn't a category. WORKOUT_SLOT is its place among the petals,
+// clockwise from the top.
+const WORKOUT_SLOT = 4;
+function workoutTile() {
   const btn = document.createElement('button');
   btn.className = 'tile';
   const name = document.createElement('span');
   name.className = 'tile-name';
-  name.textContent = TRANSFER_LABEL;
-  btn.append(categoryIcon(TRANSFER, 26), name);
-  btn.addEventListener('click', openTransfer);
+  name.textContent = WORKOUT;
+  btn.append(categoryIcon(WORKOUT, 26), name);
+  btn.addEventListener('click', () => go({ view: 'workout' }));
   return btn;
 }
 
@@ -64,7 +64,7 @@ function renderHome() {
   $('projects').replaceChildren(...cats.filter((c) => !BUILT_IN.includes(c)).map(categoryTile));
   $('flower').querySelectorAll('.tile').forEach((t) => t.remove());
   const tiles = cats.filter((c) => FLOWER.includes(c)).map(categoryTile);
-  tiles.splice(TRANSFER_SLOT, 0, transferTile());
+  tiles.splice(WORKOUT_SLOT, 0, workoutTile());
   $('flower').prepend(...tiles);
   fitGlance();
   renderSearch();

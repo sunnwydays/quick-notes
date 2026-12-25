@@ -6,7 +6,7 @@
 // Only the app's own files are handled. Sync requests to Supabase go straight
 // to the network, so the app never sees stale notes from the cache.
 
-const CACHE = 'quick-notes-v26';
+const CACHE = 'quick-notes-v27';
 const FILES = [
   './',
   'index.html',
@@ -24,6 +24,7 @@ const FILES = [
   'autofile.js',
   'entries.js',
   'transfer.js',
+  'workout.js',
   'schedule.js',
   'export.js',
   'sync.js',
