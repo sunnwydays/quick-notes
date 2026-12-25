@@ -7,14 +7,14 @@ const WORKOUTS = {
     A: [
       ['Incline dumbbell bench press'],
       ['Weighted pull-ups', 'One-arm assisted pull-ups'],
-      ['Chest flies', 'Tricep curls'],
+      ['Chest flies', 'Tricep extensions'],
       ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'],
       ['Shoulder raise'],
     ],
     B: [
       ['Bench press'],
       ['Weighted pull-ups', 'One-arm assisted pull-ups'],
-      ['Dips', 'Tricep curls'],
+      ['Dips', 'Tricep extensions'],
       ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'],
       ['Machine lateral shoulder raises'],
     ],
