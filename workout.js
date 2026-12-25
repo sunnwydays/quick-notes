@@ -30,8 +30,8 @@ const WORKOUTS = {
       ['Power clean'],
       ['Bulgarian split squats'],
       ['Nordic curls'],
-      ['Calf raise'],
-      ['Copenhagen planks'],
+      ['Back extensions', 'Calf raise'],
+      ['Copenhagen planks', 'Pallof press / Woodchops'],
     ],
   },
   Physio: {
