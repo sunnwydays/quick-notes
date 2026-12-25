@@ -16,7 +16,7 @@ const WORKOUTS = {
       ['Weighted pull-ups', 'One-arm assisted pull-ups'],
       ['Dips', 'Tricep extensions'],
       ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'],
-      ['Machine lateral shoulder raises'],
+      ['Lateral raises'],
     ],
   },
   Legs: {
