@@ -142,10 +142,9 @@ body.still-held * { user-select: none !important; -webkit-user-select: none !imp
 #workout-days .alts { margin-left: auto; }
 #workout button[aria-pressed='true'] { background: #000; color: #fff; }
 #workout-list { list-style: none; margin: 0; padding: 0; font: 22px/1.4 Literata, Georgia, serif; }
-#workout-list li { padding: 10px 8px; }
+#workout-list li { padding: 4px 8px; }
 #workout-list li:nth-child(even) { background: #d4d4d4; }
-#workout-list li.head { margin-top: 12px; background: #000; color: #fff; border-radius: 8px; font: 700 18px/1.4 Atkinson, system-ui, sans-serif; }
-#workout-list li.head:first-child { margin-top: 0; }
+#workout-list div { padding: 6px 0; }
 #workout-list small { display: block; font-size: 17px; }
 
 /* Text on the left, Replace and Delete on the right; the time (if shown) sits above the text.

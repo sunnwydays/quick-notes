@@ -1,39 +1,45 @@
 // ---------- workout ----------
 // The workouts to look at in the gym, one day at a time. To change them, edit
-// WORKOUTS below. Each exercise is its name, then any alternatives;
-// a plain string is a header.
+// WORKOUTS below. A day is a list of groups, shown as alternating bands; the
+// exercises in one group can be done as a pair. An exercise is its name, or
+// [name, ...alternatives].
+const PULL_UPS = ['Weighted pull-ups', 'One-arm assisted pull-ups'];
+const DB_ROWS = ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'];
 const WORKOUTS = {
   Upper: {
     A: [
-      ['Incline dumbbell bench press'],
-      ['Weighted pull-ups', 'One-arm assisted pull-ups'],
-      ['Chest flies', 'Tricep extensions'],
-      ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'],
+      ['Incline dumbbell bench press', PULL_UPS],
+      [['Chest flies', 'Tricep extensions'], DB_ROWS],
       ['Shoulder raise'],
     ],
     B: [
-      ['Bench press'],
-      ['Weighted pull-ups', 'One-arm assisted pull-ups'],
-      ['Dips', 'Tricep extensions'],
-      ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'],
+      ['Bench press', PULL_UPS],
+      [['Dips', 'Tricep extensions'], DB_ROWS],
       ['Lateral raises'],
     ],
   },
   Legs: {
-    A: [['Squats'], ['RDLs'], ['Hack squats'], ['Leg curl'], ['Calf raise'], ['Tib raise'], ['Pallof press / Woodchops'], ['Copenhagen planks']],
-    B: [['Power clean'], ['Bulgarian split squats'], ['Nordic curls'], ['Calf raise'], ['Copenhagen planks']],
+    A: [
+      ['Squats'],
+      ['RDLs'],
+      ['Hack squats', 'Calf raise'],
+      ['Leg curl', 'Tib raise'],
+      ['Copenhagen planks', 'Pallof press / Woodchops'],
+    ],
+    B: [
+      ['Power clean'],
+      ['Bulgarian split squats'],
+      ['Nordic curls'],
+      ['Calf raise'],
+      ['Copenhagen planks'],
+    ],
   },
   Physio: {
     '': [
-      'Knee',
-      ['Banded internal knee rotation single-leg step-down'],
-      ['Single-leg Spanish squats'],
-      ['Leg extension iso holds'],
       ['Backward uphill treadmill walk'],
-      'McGill big 3',
-      ['McGill curl-up'],
-      ['Side plank'],
-      ['Bird dog'],
+      ['Banded internal knee rotation single-leg step-down', 'Side plank'],
+      ['Single-leg Spanish squats', 'Bird dog'],
+      ['Leg extension iso holds', 'McGill curl-up'],
     ],
   },
 };
@@ -65,27 +71,26 @@ function renderWorkout() {
   $('workout-days').replaceChildren(
     ...(days.length > 1 ? days.map((d) => workoutButton(d, d === day, () => { workoutView.days[tab] = d; })) : []),
   );
-  const list = WORKOUTS[tab][day];
-  if (list.some((ex) => Array.isArray(ex) && ex.length > 1)) {
+  const groups = WORKOUTS[tab][day];
+  if (groups.flat().some(Array.isArray)) {
     const toggle = workoutButton('Alternatives', alts, () => { workoutView.alts = !alts; });
     toggle.className = 'alts';
     $('workout-days').append(toggle);
   }
   $('workout-list').replaceChildren(
-    ...list.map((ex) => {
+    ...groups.map((group) => {
       const item = document.createElement('li');
-      if (typeof ex === 'string') {
-        item.className = 'head';
-        item.textContent = ex;
-        return item;
-      }
-      const [name, ...others] = ex;
-      item.textContent = name;
-      if (alts && others.length) {
-        const or = document.createElement('small');
-        or.textContent = `or ${others.join(', ').toLowerCase()}`;
-        item.append(or);
-      }
+      item.append(...group.map((ex) => {
+        const [name, ...others] = [ex].flat();
+        const row = document.createElement('div');
+        row.textContent = name;
+        if (alts && others.length) {
+          const or = document.createElement('small');
+          or.textContent = `or ${others.join(', ').toLowerCase()}`;
+          row.append(or);
+        }
+        return row;
+      }));
       return item;
     }),
   );
