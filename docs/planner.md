@@ -40,3 +40,13 @@ Drop an event just above **Shower and read** to finish when the routine begins. 
 - **Choose another slot.** A refused drop leaves the task in place. The planner highlights up to three full-length openings across the drop day and later days in the displayed week, with at most one per day. Click a suggested time, click its grid highlight, or drag the task onto it. Highlights pulse between 45% and 72% opacity for three seconds, then settle at 72%. Reduced motion keeps them steady.
 - **Skip one break.** If skipping the dragged session's outgoing break makes it fit, choose **Skip break this time**. For example, Dinner ends at 6:05 PM and Workout starts at 6:30 PM. A 35-minute practice needs at least 25 minutes. Keeping its five-minute break leaves only 20 minutes. Skipping the break schedules practice from 6:05 to 6:30.
 - **Keep the remainder.** After a squeeze, **Keep remaining minutes in To do** puts the leftover time on that day's shelf and makes the two portions independently sized sessions. Otherwise the original estimate stays available for a future move. **Undo** reverses the latest change.
+
+## Training calendar
+
+Choose **Review in Dash** in Stride, or open **Menu > Training plan** here and choose the local plan JSON. Pick a Monday and check the sessions to add. You can reopen Training plan in this tab to add another week. Reloading clears the unconfirmed draft. Use Undo to reverse an import while the week is open.
+
+Dash keeps the booked time after import. Changes in Dash and Stride do not propagate back and forth. Existing session IDs are skipped even after a move. Matching names on the same day are also skipped. An overlapping or unscheduled workout goes on the day's untimed shelf. The planner never moves another appointment to fit it.
+
+For runs without a duration, Dash reserves seven minutes per kilometre rounded up to five minutes. Other missing durations default to 45 minutes. The preview marks estimates with ~. Adjust the block length in Dash as needed. Planned distance comes from the imported target, independent of the booked time and subsequent title edits.
+
+The Stride button sends the dates, start times, session IDs, titles, sports, distances and minutes of unfinished sessions to the Dash preview. Only approved blocks enter the normal planner save and sync flow. The existing schedule API gives Summon the same titles and times or untimed items. Training notes, recorded activities and watch access stay out of the import.

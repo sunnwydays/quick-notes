@@ -573,3 +573,15 @@ label.choice:has(input:checked) { border-color: #5b8aa6; background: #eef6fb; }
 }
 .tile.fit-source { outline: 2px solid #376b90; }
 .tile.fit-blocked { background: #ffe8db; outline: 2px dashed #964e30; }
+
+#training-list { max-height: 48dvh; overflow: auto; }
+#training-list label {
+  grid-template-columns: auto 5.2rem 1fr; gap: .6rem; align-items: center;
+  border-top: 1px solid var(--line); padding: .55rem 0; cursor: pointer; color: var(--ink);
+}
+#training-list input { width: 1rem; height: 1rem; }
+#training-list label:has(:disabled) { opacity: .6; }
+#training-list span { overflow-wrap: anywhere; }
+#training-list small { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+#training-list .conflict { color: #9c4900; font-weight: 600; }
+#training-file { width: 100%; }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining } from '../plan-engine.js';
+import { trainingSessions, addTraining, reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, applyWake, dayLoad, placeInDay, lockShownTimes, layoutDay, toggleBlockPin, dropStaleFixed, parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining } from '../plan-engine.js';
 
 const block = (id, size, fields = {}) => ({ id, size, tier: 'medium', ...fields });
 const times = ({ blocks }) => blocks.map(({ id, start, until }) => [id, start, until]);
@@ -493,4 +493,37 @@ test('totals the week training by zone 2, hard and strength', () => {
     { text: 'Zone 2', shelf: true, size: 45 },
     { text: 'Long run to get knives', start: 1100, until: 1190 }, { text: 'Throw', start: 1200, until: 1230 },
   ]), [['Zone 2', 315], ['Strength', 60]]);
+});
+
+const run = { id: 'w1', sport: 'Run', date: '2027-01-12', title: 'Easy', km: 4, minutes: 0, start: '11:15' };
+
+test('Stride accepts unfinished workouts only and keeps private details out of the planner', () => {
+  const sessions = trainingSessions({ workouts: [{ ...run, note: 'private' }, { ...run, done: true }] });
+  assert.deepEqual(sessions, [{ id: 'w1', date: run.date, sport: 'Run', text: 'Easy run 4 km', start: '11:15',
+    km: 4, duration: 30, estimated: true }]);
+  for (const fields of [{ date: '2027-02-29' }, { start: '25:00' }, { km: -1 }, { minutes: '60' }]) {
+    assert.throws(() => trainingSessions({ workouts: [{ ...run, ...fields }] }));
+  }
+  assert.throws(() => trainingSessions({ workouts: [run, run] }));
+});
+
+test('Stride import keeps pasted times and shelves only conflicts or untimed sessions', () => {
+  const [session] = trainingSessions({ workouts: [run] });
+  const day = { imported: true, blocks: [block('class', 60, { importedStart: 615 })] };
+  const added = addTraining(day, session, 'run');
+  assert.deepEqual(times(layoutDay(added.day)), [['class', 615, 675], ['run', 675, 705]]);
+  assert.equal(day.blocks.length, 1);
+  for (const start of ['11:10', '11:35', '23:45', '']) {
+    const extra = addTraining(added.day, { ...session, start }, 'second');
+    assert.equal(extra.block.shelf, true);
+    assert.deepEqual(times(layoutDay(extra.day)), times(layoutDay(added.day)));
+  }
+});
+
+test('Stride respects explicit duration and classifies race and half marathon efforts', () => {
+  for (const title of ['Toronto Half Marathon', 'HM effort']) {
+    const [session] = trainingSessions({ workouts: [{ ...run, title, minutes: 50 }] });
+    const { day } = addTraining({ blocks: [] }, session, 'r');
+    assert.deepEqual(weekTraining(layoutDay(day).blocks), [['Hard', 50]]);
+  }
 });

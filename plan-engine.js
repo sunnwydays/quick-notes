@@ -742,10 +742,19 @@ function workoutName(text = '') {
   return WORKOUT_NAMES.find(([, pattern]) => pattern.test(text))?.[0] ?? '';
 }
 
+function trainingName(block) {
+  if (block.training?.sport === 'Run') {
+    if (/\bmarathon\b/i.test(block.text)) return 'Race';
+    if (/\b(?:hm effort|steady run)\b/i.test(block.text)) return 'Tempo';
+    return workoutName(block.text) || 'Run';
+  }
+  return workoutName(block.text);
+}
+
 // A day's workouts in time order, each named once: "Upper, Bike".
 function dayWorkouts(blocks) {
   const names = blocks.slice().sort((a, b) => (a.shelf ? Infinity : a.start ?? 0) - (b.shelf ? Infinity : b.start ?? 0))
-    .map((block) => workoutName(block.text)).filter(Boolean);
+    .map(trainingName).filter(Boolean);
   return [...new Set(names)].join(', ');
 }
 
@@ -760,14 +769,52 @@ const TRAINING_GROUPS = {
 function weekTraining(blocks) {
   const totals = Object.keys(TRAINING_GROUPS).map((group) => [group, 0]);
   for (const block of blocks) {
-    const name = workoutName(block.text);
+    const name = trainingName(block);
     const entry = totals.find(([group]) => TRAINING_GROUPS[group].includes(name));
     if (entry) entry[1] += block.shelf ? block.duration ?? block.size ?? 0 : Math.max(0, block.until - block.start);
   }
   return totals.filter(([, minutes]) => minutes);
 }
 
+// Only take scheduling fields from the local training calendar.
+function trainingSessions(input) {
+  if (!Array.isArray(input?.workouts) || input.workouts.length > 3000) throw Error('Choose a Stride calendar.');
+  const seen = new Set();
+  return input.workouts.filter(w => !w.done).map(({ id, date, sport, title, start, minutes, km }) => {
+    if (typeof date !== 'string' || typeof id !== 'string' || !id || id.length > 160 || seen.has(id) ||
+        !/^20\d\d-\d\d-\d\d$/.test(date) || new Date(date).toISOString().slice(0, 10) !== date ||
+        typeof sport !== 'string' || !sport.trim() || sport.length > 40 ||
+        (start && (typeof start !== 'string' || planMinutes(start) == null)) ||
+        !Number.isFinite(minutes) || minutes < 0 || minutes > 1440 ||
+        !Number.isFinite(km) || km < 0 || km > 2000) throw Error('Check workout dates, IDs and distances in Stride.');
+    seen.add(id);
+    let name = (String(title || '').trim() || sport).replace(/\s+/g, ' ').slice(0, 100);
+    if (sport === 'Run' && !/\b(run|race|marathon)\b/i.test(name)) name += ' run';
+    if (sport === 'Cycling' && !/\b(bike|cycling)\b/i.test(name)) name += ' bike';
+    if (sport === 'Strength' && !workoutName(name)) name += ' workout';
+    const text = name + (km ? ` ${+km.toFixed(2)} km` : '');
+    // Calendar reservation only, never a prescribed pace.
+    const estimated = sport === 'Run' && km ? Math.ceil(km * 7 / 5) * 5 : 45;
+    const duration = minutes ? Math.ceil(minutes) : Math.min(1440, estimated);
+    return { id, date, sport, km, text, start, duration, estimated: !minutes };
+  });
+}
+
+// Preserve the exact displayed times, including pasted schedules and pinned events.
+function addTraining(day, session, id) {
+  const { blocks, bumped } = layoutDay(day);
+  const start = planMinutes(session.start);
+  const until = start + session.duration;
+  const shelf = start == null || until > PLAN_END || blocks.some(b => start < b.until && until > b.start);
+  const block = planBlock(id, session.text, {
+    kind: 'exercise', duration: session.duration, shelf,
+    training: { id: session.id, sport: session.sport, km: session.km },
+  });
+  const times = shelf ? blocks : [...blocks, { id, start, until }].sort((a, b) => a.start - b.start);
+  return { day: keepDayTimes(day, [...day.blocks, block], times, bumped), block };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin,
+  module.exports = { trainingSessions, addTraining, reorderTimelineDrop, snapTimelineDrop, timelineDropPlace, timelineDropStart, arrangeTimelineDrop, resizeWindow, fitResize, resizeDayBlock, fitTimelineDrop, fullOpening, foldTail, dropStaleFixed, layoutDay, applyWake, dayLoad, placeInDay, lockShownTimes, toggleBlockPin,
     parseQuickAdd, splitLength, fitTemplateAnchors, blockKind, stickyGoalColours, workoutName, dayWorkouts, weekTraining };
 }

@@ -500,6 +500,7 @@ function moveBlock(source, target, changes = {}, { copy = false } = {}) {
     // A duplicate is its own block: no link to the note and no progress carried over.
     changed.id = newId();
     changed.todoId = null;
+    if (changed.training) changed.training = { ...changed.training, id: changed.id };
     delete changed.actualStart;
     delete changed.actualUntil;
   }
@@ -1709,6 +1710,165 @@ function pastedDay(text, previous) {
   return keepDayTimes({ ...day, wake: previous?.wake ?? day.wake }, day.blocks, layoutDay(day).blocks);
 }
 
+function setupTraining() {
+  const dialog = $('training-editor');
+  const file = $('training-file');
+  const week = $('training-week');
+  const list = $('training-list');
+  const submit = $('training-add');
+  const error = $('training-error');
+  let sessions = [];
+  let selected = new Set();
+  let preview = '';
+
+  function showError(message) {
+    error.hidden = !message;
+    error.textContent = message;
+  }
+
+  function review(apply = false) {
+    const known = new Set();
+    const collect = blocks => {
+      for (const b of blocks || []) if (b.training) known.add(b.training.id);
+    };
+    collect(plan.tray);
+    for (const [key, { value }] of plannerNotes(PLAN_WEEK)) {
+      if (key !== plan.key) for (const day of Object.values(value.days || {})) collect(day.blocks);
+    }
+    const days = { ...plan.days };
+    for (const day of Object.values(days)) collect(day.blocks);
+    const changed = new Set();
+    const rows = [];
+    let count = 0, km = 0;
+    for (const w of sessions) {
+      if (!days[w.date]) continue;
+      const current = days[w.date];
+      const exists = known.has(w.id) || current.blocks.some(b => b.text.toLowerCase() === w.text.toLowerCase());
+      const { day, block } = addTraining(current, w, newId());
+      const check = element('input');
+      check.type = 'checkbox';
+      check.disabled = exists;
+      check.checked = !exists && selected.has(w.id);
+      if (check.checked) {
+        days[w.date] = day;
+        changed.add(w.date);
+        count++;
+        if (w.sport === 'Run') km += w.km;
+      }
+      const index = rows.length;
+      check.onchange = () => {
+        if (check.checked) selected.add(w.id);
+        else selected.delete(w.id);
+        review();
+        list.children[index].querySelector('input').focus({ preventScroll: true });
+      };
+      const row = element('label');
+      const detail = element('span', '', w.text);
+      const status = exists ? 'Already in Dash' : block.shelf ? (w.start ? 'Conflict - untimed' : 'Untimed') : clock12(w.start);
+      detail.append(element('small', block.shelf && !exists ? 'conflict' : '',
+        `${status} / ${w.estimated ? '~' : ''}${lengthLabel(w.duration)}`));
+      row.append(check, element('span', 'training-date', dayLabel(w.date, false)), detail);
+      rows.push(row);
+    }
+    // Sync can change the board while this dialog is open. Check the preview again at confirmation.
+    const signature = JSON.stringify([plan.key, rows.map(row => [row.textContent, row.firstChild.checked])]);
+    if (apply && signature === preview && count) {
+      for (const key of changed) storeDay(key, days[key]);
+      dialog.close();
+      markEdited();
+      return;
+    }
+    preview = signature;
+    list.replaceChildren(...rows);
+    submit.disabled = !count;
+    submit.textContent = count ? `Add ${count} workout${count === 1 ? '' : 's'}` : 'Add to week';
+    $('training-info').textContent = `${+km.toFixed(2)} km running. ~ marks estimated time. Conflicts go on the day's untimed list.`;
+    showError(apply ? 'Schedule changed. Review the updated week.' : '');
+  }
+
+  function selectWeek() {
+    changePlannerWeek(keyDate(week.value));
+    if (week.value !== dayKey(monday)) {
+      submit.disabled = true;
+      list.replaceChildren();
+      showError('Save this week before switching weeks.');
+      return;
+    }
+    selected = new Set(sessions.map(w => w.id));
+    review();
+  }
+
+  function loadCalendar(input, preferred) {
+    sessions = trainingSessions(input).sort((a, b) => a.date.localeCompare(b.date) ||
+      (a.start || '24:00').localeCompare(b.start || '24:00'));
+    const weeks = [...new Set(sessions.map(w => dayKey(weekMonday(keyDate(w.date)))))];
+    if (!weeks.length) throw Error('No planned workouts in this calendar.');
+    week.replaceChildren(...weeks.map(key => new Option(dayLabel(key) + ', ' + key.slice(0, 4), key)));
+    week.value = weeks.find(key => key >= preferred) || weeks.at(-1);
+    $('training-range').hidden = false;
+    selectWeek();
+  }
+
+  function open() {
+    file.value = '';
+    $('training-source').hidden = false;
+    $('training-range').hidden = true;
+    $('training-info').textContent = 'Review a week before adding workouts. Notes and activity history stay in Stride.';
+    list.replaceChildren();
+    submit.disabled = true;
+    showError('');
+    dialog.showModal();
+  }
+
+  // Keep the last draft in this tab so another week can be reviewed without a second transfer.
+  $('plan-training').onclick = () => {
+    open();
+    if (sessions.length) {
+      const current = dayKey(monday);
+      if (Array.from(week.options).some(option => option.value === current)) week.value = current;
+      $('training-range').hidden = false;
+      selectWeek();
+    }
+  };
+  $('training-cancel').onclick = () => dialog.close();
+  week.onchange = selectWeek;
+  file.onchange = async () => {
+    const source = file.files[0];
+    if (!source) return;
+    submit.disabled = true;
+    try {
+      if (source.size > 2000000) throw Error('Choose a calendar under 2 MB.');
+      const input = JSON.parse(await source.text());
+      if (dialog.open && file.files[0] === source) loadCalendar(input, dayKey(monday));
+    } catch {
+      sessions = [];
+      list.replaceChildren();
+      $('training-range').hidden = true;
+      showError('Could not read this plan. Choose a valid Stride calendar.json under 2 MB with planned workouts.');
+    }
+  };
+  $('training-form').onsubmit = event => {
+    event.preventDefault();
+    if (!submit.disabled) review(true);
+  };
+
+  if (location.hash === '#stride' && window.opener) {
+    const origin = 'http://127.0.0.1:18765';
+    const receive = event => {
+      if (event.origin !== origin || event.source !== window.opener || event.data?.type !== 'stride-plan') return;
+      window.removeEventListener('message', receive);
+      history.replaceState(history.state, '', location.pathname);
+      open();
+      try {
+        loadCalendar(event.data, event.data.week);
+        $('training-source').hidden = true;
+      } catch { showError('No usable workouts received. Choose a calendar file.'); }
+    };
+    window.addEventListener('message', receive);
+    window.opener.postMessage('dash-ready', origin);
+  }
+}
+
 function openPaste() {
   $('paste-form').elements.text.value = '';
   $('paste-error').hidden = true;
@@ -1832,7 +1992,10 @@ function renderGoals(layouts) {
   $('goals').replaceChildren(toggle, element('h3', '', 'Working on'), ...items);
   // Workouts still on a day's To do shelf count too, at their set length.
   const shelved = plan.keys.flatMap((key) => plan.days[key].blocks.filter((block) => block.shelf));
-  $('week-training').replaceChildren(...weekTraining([...blocks, ...shelved]).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes).replace(' ', '')}`)));
+  const sessions = [...blocks, ...shelved];
+  const km = sessions.reduce((sum, b) => sum + (b.training?.sport === 'Run' ? b.training.km : 0), 0);
+  $('week-training').replaceChildren(...weekTraining(sessions).map(([group, minutes]) => element('span', '', `${group} ${lengthLabel(minutes).replace(' ', '')}`)));
+  if (km) $('week-training').append(element('span', '', `Planned runs ${+km.toFixed(2)} km`));
 }
 
 function renderTray() {
@@ -3048,6 +3211,7 @@ function startPlanner() {
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
   $('week-routine').addEventListener('click', openRoutineEditor);
+  setupTraining();
   $('plan-paste').addEventListener('click', openPaste);
   $('paste-form').addEventListener('submit', applyPaste);
   $('paste-cancel').addEventListener('click', () => $('paste-editor').close());
