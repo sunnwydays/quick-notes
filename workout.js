@@ -92,6 +92,14 @@ function workoutButton(label, pressed, change) {
   return btn;
 }
 
+// An exercise as one line of copied text.
+function workoutLine(name, sets, reps) {
+  if (!sets) return reps ? `${name}: ${reps}` : name;
+  const count = `${sets} ${sets === 1 ? 'set' : 'sets'}`;
+  if (!reps) return `${name}: ${count}`;
+  return reps.startsWith('rest') ? `${name}: ${count}, ${reps}` : `${name}: ${sets} × ${reps}`;
+}
+
 function renderWorkout() {
   setLabel($('workout-title'), WORKOUT);
   const { tab, alts } = workoutView;
@@ -125,11 +133,13 @@ function renderWorkout() {
         row.className = 'exercise';
         const label = document.createElement('span');
         label.textContent = name;
-        if (alts && others.length) {
+        const shown = alts && others.length ? `or ${others.join(', ').toLowerCase()}` : '';
+        if (shown) {
           const or = document.createElement('small');
-          or.textContent = `or ${others.join(', ').toLowerCase()}`;
+          or.textContent = shown;
           label.append(or);
         }
+        row.dataset.copy = workoutLine(shown ? `${name} (${shown})` : name, sets, reps);
         row.append(label);
         if (reps && !mins) {
           const count = document.createElement('b');
@@ -151,3 +161,32 @@ function renderWorkout() {
     }),
   );
 }
+
+// Copying from the list writes a line for each exercise the selection overlaps, with a blank
+// line between groups, rather than the screen's pieces each on a line of their own.
+$('workout-list').addEventListener('copy', (e) => {
+  if (getSelection().isCollapsed) return;
+  const range = getSelection().getRangeAt(0);
+  // The text actually selected: a selection that only touches an edge picks up nothing there.
+  const picked = [];
+  const walker = document.createTreeWalker(e.currentTarget, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!range.intersectsNode(node)) continue;
+    const text = node.data.slice(
+      node === range.startContainer ? range.startOffset : 0,
+      node === range.endContainer ? range.endOffset : node.length,
+    ).trim();
+    if (text) picked.push({ node, text });
+  }
+  // A word or two from inside one name copies as it is.
+  if (picked.length === 1 && picked[0].text !== picked[0].node.data.trim()) return;
+  const groups = [...e.currentTarget.children].map((li) => [...li.querySelectorAll('.exercise')]
+    .filter((row) => picked.some(({ node }) => row.contains(node)))
+    .map((row) => row.dataset.copy)
+    .join('\n')).filter(Boolean);
+  if (!groups.length) return;
+  e.clipboardData.setData('text/plain', groups.join('\n\n'));
+  e.preventDefault();
+  e.stopPropagation(); // or the page-wide handler (entries.js) would overwrite it
+});
