@@ -57,7 +57,7 @@ const WORKOUTS = {
   Sprint: {
     Track: [
       ['Jog and leg swings | 8 min'],
-      [2, 'A-skips | 20 m', 'B-skips | 20 m', 'Carioca | 20 m', 'High knees | 20 m'],
+      ['A-skips | 2 × 20 m', 'B-skips | 2 × 20 m', 'Carioca | 2 × 20 m', 'High knees | 2 × 20 m'],
       [3, 'Build-ups (60, 75, 85%) | 40 m'],
       [5, '10 m starts | rest 2 min'],
       [3, 'Flying 20 m | rest 4 min'],
