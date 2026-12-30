@@ -4,19 +4,19 @@
 // exercises in one group can be done as a pair. A group can start with a number,
 // its sets. An exercise is its name, or [name, ...alternatives], and the name can
 // end in its reps: 'Dips | 6-10'.
-const PULL_UPS = ['Weighted pull-ups', 'One-arm assisted pull-ups'];
-const DB_ROWS = ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'];
+const PULL_UPS = ['Weighted pull-ups | 5-8', 'One-arm assisted pull-ups'];
+const DB_ROWS = ['Chest-supported DB rows | 8-12', 'One-arm machine pulls', 'Bicep curls'];
 const WORKOUTS = {
   Upper: {
     A: [
-      ['Incline dumbbell bench press', PULL_UPS],
-      [['Chest flies', 'Tricep extensions'], DB_ROWS],
-      ['Shoulder raise'],
+      [3, 'Incline dumbbell bench press | 6-10', PULL_UPS],
+      [3, ['Chest flies | 10-15', 'Tricep extensions'], DB_ROWS],
+      [3, 'Shoulder raise | 12-15'],
     ],
     B: [
-      ['Bench press', PULL_UPS],
-      [['Dips', 'Tricep extensions'], DB_ROWS],
-      ['Lateral raises'],
+      [3, 'Bench press | 5-8', PULL_UPS],
+      [3, ['Dips | 6-10', 'Tricep extensions'], DB_ROWS],
+      [3, 'Lateral raises | 12-15'],
     ],
     Home: [
       [3, 'Tuck planche | 6-10 s', 'Tuck front lever | 6-10 s'],
