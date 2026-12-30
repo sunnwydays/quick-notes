@@ -3,7 +3,7 @@
 // WORKOUTS below. A day is a list of groups, shown as alternating bands; the
 // exercises in one group can be done as a pair. A group can start with a number,
 // its sets. An exercise is its name, or [name, ...alternatives], and the name can
-// end in its reps: 'Dips | 6-10'.
+// end in its reps, then a note: 'Dips | 6-10 | slow on the way down'.
 const PULL_UPS = ['Weighted pull-ups | 5-8', 'One-arm assisted pull-ups'];
 const DB_ROWS = ['Chest-supported DB rows | 8-12', 'One-arm machine pulls', 'Bicep curls'];
 const WORKOUTS = {
@@ -56,9 +56,10 @@ const WORKOUTS = {
   Physio: {
     '': [
       ['Backward uphill treadmill walk | 10 min'],
-      [3, 'Banded internal knee rotation single-leg step-down | 10/side', 'Side plank | 3 × 10 s/side'],
-      [3, 'Single-leg Spanish squats | 30-45 s/side', 'Bird dog | 3 × 10 s/side'],
-      [4, 'Leg extension iso holds | 45 s', 'McGill curl-up | 2 × 10 s'],
+      [3, 'Banded internal knee rotation single-leg step-down | 10/side', 'Side plank | 10 s/side | 5 holds, then 3, then 1'],
+      [3, 'Single-leg Spanish squats | 30-45 s/side', 'Bird dog | 10 s/side | 5 holds, then 3, then 1'],
+      [4, 'Leg extension iso holds | 45 s'],
+      [3, 'McGill curl-up | 10 s | 5 holds, then 3, then 1'],
     ],
   },
   Sprint: {
@@ -135,18 +136,24 @@ function renderWorkout() {
       const mins = !sets && exercises.length === 1 && /^(\d+) min$/.exec([exercises[0]].flat()[0].split(' | ')[1]);
       pair.append(...exercises.map((ex) => {
         const [first, ...others] = [ex].flat();
-        const [name, reps] = first.split(' | ');
+        const [name, reps, note] = first.split(' | ');
         const row = document.createElement('div');
         row.className = 'exercise';
         const label = document.createElement('span');
         label.textContent = name;
+        if (note) {
+          const small = document.createElement('small');
+          small.textContent = note;
+          label.append(small);
+        }
         const shown = alts && others.length ? `or ${others.join(', ').toLowerCase()}` : '';
         if (shown) {
           const or = document.createElement('small');
           or.textContent = shown;
           label.append(or);
         }
-        row.dataset.copy = workoutLine(shown ? `${name} (${shown})` : name, sets, reps);
+        const line = workoutLine(shown ? `${name} (${shown})` : name, sets, reps);
+        row.dataset.copy = note ? `${line.replace(' × ', ' sets of ')} (${note})` : line;
         row.append(label);
         if (reps && !mins) {
           const count = document.createElement('b');
