@@ -25,7 +25,7 @@ const WORKOUTS = {
       [2, 'Chest flies | 12-15', 'Lateral raises | 12-15'],
       [1, 'Ring curls | 8-15', 'Ring tricep extensions | 8-15'],
     ],
-    'Home quick': [
+    HQuick: [
       [3, 'Pull-ups | 5-8', 'Ring dips | 5-8'],
       [1, ['Archer rows | 6-12', 'Machine rows'], ['Pike push-ups | 6-12', 'Chest press']],
     ],
