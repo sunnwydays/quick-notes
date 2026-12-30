@@ -155,4 +155,4 @@ function onSwipe(el, action) {
 }
 
 // The Undo banner can cover text above the keyboard, so it swipes away too.
-onSwipe($('undo-bar'), hideUndo);
+if ($('undo-bar')) onSwipe($('undo-bar'), hideUndo);
