@@ -32,7 +32,7 @@ const WORKOUTS = {
   },
   Legs: {
     A: [
-      [2, 'Banded step-downs | 10/side | Knee over middle toes'],
+      [2, 'Banded step-downs | 10/side'],
       [3, 'Squats | 5-6'],
       [3, 'RDLs | 6-8'],
       [3, 'Hack squats | 6-8', 'Calf raise | 8-12'],
@@ -40,7 +40,7 @@ const WORKOUTS = {
       [2, 'Copenhagen planks | 15-30 s/side', 'Pallof press / Woodchops | 8-12/side'],
     ],
     B: [
-      [2, 'Banded step-downs | 10/side | Knee over middle toes'],
+      [2, 'Banded step-downs | 10/side'],
       [4, 'Power clean | 3'],
       [3, 'Bulgarian split squats | 6-8/side'],
       [2, 'Nordic curls | 4-6'],
@@ -49,7 +49,7 @@ const WORKOUTS = {
     ],
     Home: [
       [4, 'Leg extension iso holds | 45 s'],
-      [2, 'Banded step-downs | 10/side | Knee over middle toes'],
+      [2, 'Banded step-downs | 10/side'],
       [3, 'Bulgarian split squats | 8-12/side'],
       [3, 'Single-leg RDLs | 8-12/side'],
       [3, 'Single-leg hamstring bridge | 10-15/side', 'Single-leg calf raise | 10-15/side'],
