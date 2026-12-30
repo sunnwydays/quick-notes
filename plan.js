@@ -3174,12 +3174,13 @@ function registerPlannerWorker() {
   let timer;
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data !== 'updated') return;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
+    const reload = () => {
       if ((!plan || !isPlannerDirty()) && !activeDrag && $('login').hidden && !document.querySelector('dialog[open]')) {
         location.reload();
-      }
-    }, 2000);
+      } else timer = setTimeout(reload, 5000); // busy: try again once it's saved
+    };
+    clearTimeout(timer);
+    timer = setTimeout(reload, 2000);
   });
   navigator.serviceWorker.register('sw.js');
 }

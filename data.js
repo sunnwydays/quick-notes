@@ -234,3 +234,22 @@ function newId() {
 function cleanText(text) {
   return text.split('\n').filter((line) => line.trim() !== '-').join('\n').trim();
 }
+
+// ---------- updates ----------
+// Look for a new version when the app comes back to the screen and every 5 minutes
+// while it's open. sw.js does the checking and tells the page if anything changed.
+let lastUpdateCheck = Date.now(); // loading the page checks too
+
+function checkForUpdates() {
+  if (document.hidden || Date.now() - lastUpdateCheck < 60000) return;
+  lastUpdateCheck = Date.now();
+  navigator.serviceWorker.ready.then((reg) => {
+    reg.update().catch(() => {});
+    reg.active.postMessage('check');
+  });
+}
+
+if (globalThis.navigator?.serviceWorker && globalThis.document) {
+  document.addEventListener('visibilitychange', checkForUpdates);
+  setInterval(checkForUpdates, 5 * 60000);
+}

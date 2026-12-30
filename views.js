@@ -6,8 +6,9 @@ let current = null; // null = home, or {view, cat}
 
 // sw.js says when it has fetched a newer copy of the app than the one this page
 // loaded. Reload to pick it up, but only where nothing is lost: on home with no
-// search typed, or on Transfer once its text is saved. Elsewhere it waits for
-// the next time we're home.
+// search typed, on Workout with nothing selected (main.js reopens it), or on
+// Transfer once its text is saved. Elsewhere it waits for the next time we're home.
+const REOPEN_KEY = 'quicknotes-reopen';
 let updateReady = false;
 let reloadTimer = null;
 
@@ -16,8 +17,12 @@ function reloadForUpdate(delay = 2000) {
   clearTimeout(reloadTimer);
   reloadTimer = setTimeout(() => {
     const onTransfer = current && current.view === 'transfer';
-    if (onTransfer ? padBox.value === padSaved : !current && !$('search').value) location.reload();
-    else if (onTransfer || !current) reloadForUpdate(5000);
+    const onWorkout = current && current.view === 'workout';
+    if (onWorkout && getSelection().isCollapsed) {
+      sessionStorage.setItem(REOPEN_KEY, 'workout');
+      location.reload();
+    } else if (onTransfer ? padBox.value === padSaved : !current && !$('search').value) location.reload();
+    else if (onTransfer || onWorkout || !current) reloadForUpdate(5000);
   }, delay);
 }
 

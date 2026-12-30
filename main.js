@@ -20,6 +20,12 @@ try {
 if (hashPad >= 0) go({ view: 'transfer', pad: hashPad }, padHash(hashPad));
 if (hashList) openCategory(hashList);
 
+// An update reloaded the page while Workout was open.
+if (sessionStorage.getItem(REOPEN_KEY)) {
+  sessionStorage.removeItem(REOPEN_KEY);
+  if (!current) go({ view: 'workout' });
+}
+
 sync();
 
 // Ask the browser not to auto-clear our storage when space runs low.

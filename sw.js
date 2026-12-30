@@ -6,7 +6,7 @@
 // Only the app's own files are handled. Sync requests to Supabase go straight
 // to the network, so the app never sees stale notes from the cache.
 
-const CACHE = 'quick-notes-v27';
+const CACHE = 'quick-notes-v28';
 const FILES = [
   './',
   'index.html',
@@ -68,6 +68,26 @@ async function changed(cached, fresh) {
   if (!/text|javascript|json/.test(type)) return false;
   return (await cached.clone().text()) !== (await fresh.clone().text());
 }
+
+// An open page asks for this now and then (checkForUpdates in data.js), since an app
+// left open never loads its files again. Everything is fetched before anything is
+// stored, so the reload that follows gets one complete version.
+async function checkFiles() {
+  const cache = await caches.open(CACHE);
+  const fresh = await Promise.all(FILES.filter((f) => !/\.(png|woff2)$/.test(f)).map(async (file) => {
+    const res = await fetch(file, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(file);
+    const cached = await cache.match(file);
+    return !res.redirected && (!cached || (await changed(cached, res))) && [file, res];
+  }));
+  const updates = fresh.filter(Boolean);
+  await Promise.all(updates.map(([file, res]) => cache.put(file, res)));
+  if (updates.length) await tellPages();
+}
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'check') e.waitUntil(checkFiles().catch(() => {})); // offline: next time
+});
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;

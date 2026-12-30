@@ -114,7 +114,7 @@ Deletes set `deletedAt` (a tombstone) so they can sync; `dirty` means not upload
 
 **Enter adds the note:** caught on `keydown`, on `beforeinput` (`insertLineBreak`, since Gboard sends key code 229), and as a fallback in `input`. On save, each non-empty line becomes its own note, a millisecond apart.
 
-**Updates:** `sw.js` serves from cache and refreshes in the background. After a deploy, open pages reload themselves ~2 s later, only when nothing typed would be lost (`reloadForUpdate`).
+**Updates:** `sw.js` serves from cache and refreshes in the background. Open pages also check for a new version when they come back to the screen and every 5 minutes (`checkForUpdates`). When there is one they reload themselves ~2 s later, only when nothing typed would be lost (`reloadForUpdate`).
 
 **Sync:** tables `qn_entries` and `qn_categories` in the Supabase project `job-tracker` (`schema.sql`), with RLS per account, so the publishable key in `sync.js` is safe. Each sync pushes `dirty` rows, pulls newer ones and merges: deletes win for notes, the newer `updatedAt` wins for categories. Triggers enforce the same server-side. Failures stay `dirty` and retry. Re-read storage before saving after a network wait ([docs/two-tabs-sync-bug.md](docs/two-tabs-sync-bug.md)).
 
