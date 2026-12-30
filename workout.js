@@ -45,6 +45,13 @@ const WORKOUTS = {
       [3, 'Back extensions | 8-12', 'Calf raise | 8-12'],
       [2, 'Copenhagen planks | 15-30 s/side', 'Pallof press / Woodchops | 8-12/side'],
     ],
+    Home: [
+      [4, 'Leg extension iso holds | 45 s'],
+      [3, 'Bulgarian split squats | 8-12/side'],
+      [3, 'Single-leg RDLs | 8-12/side'],
+      [3, 'Single-leg hamstring bridge | 10-15/side', 'Single-leg calf raise | 10-15/side'],
+      [2, 'Copenhagen planks | 15-30 s/side', 'Side plank | 15-30 s/side'],
+    ],
   },
   Physio: {
     '': [
