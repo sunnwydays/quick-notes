@@ -1,8 +1,9 @@
 // ---------- workout ----------
 // The workouts to look at in the gym, one day at a time. To change them, edit
 // WORKOUTS below. A day is a list of groups, shown as alternating bands; the
-// exercises in one group can be done as a pair. An exercise is its name, or
-// [name, ...alternatives].
+// exercises in one group can be done as a pair. A group can start with a number,
+// its sets. An exercise is its name, or [name, ...alternatives], and the name can
+// end in its reps: 'Dips | 6-10'.
 const PULL_UPS = ['Weighted pull-ups', 'One-arm assisted pull-ups'];
 const DB_ROWS = ['Chest-supported DB rows', 'One-arm machine pulls', 'Bicep curls'];
 const WORKOUTS = {
@@ -18,12 +19,11 @@ const WORKOUTS = {
       ['Lateral raises'],
     ],
     Home: [
-      ['Warm-up: 5 min'],
-      ['Tuck planche: 3-4 × 6-10 s', 'Tuck front lever: 3-4 × 6-10 s'],
-      ['Pull-ups: 3 × 5-8', 'Ring dips: 3 × 5-8'],
-      [['Archer rows: 2 × 6-12', 'Machine rows'], ['Pike push-ups: 2 × 6-12', 'Chest press']],
-      ['Chest flies: 2 × 12-15', 'Lateral raises: 2 × 12-15'],
-      ['Optional ring curls: 1-2 × 8-15', 'Optional ring tricep extensions: 1-2 × 8-15'],
+      [3, 'Tuck planche | 6-10 s', 'Tuck front lever | 6-10 s'],
+      [3, 'Pull-ups | 5-8', 'Ring dips | 5-8'],
+      [2, ['Archer rows | 6-12', 'Machine rows'], ['Pike push-ups | 6-12', 'Chest press']],
+      [2, 'Chest flies | 12-15', 'Lateral raises | 12-15'],
+      [1, 'Ring curls | 8-15', 'Ring tricep extensions | 8-15'],
     ],
   },
   Legs: {
@@ -108,17 +108,38 @@ function renderWorkout() {
   $('workout-list').replaceChildren(
     ...groups.map((group) => {
       const item = document.createElement('li');
-      item.append(...group.map((ex) => {
-        const [name, ...others] = [ex].flat();
+      const sets = typeof group[0] === 'number' ? group[0] : 0;
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      pair.append(...(sets ? group.slice(1) : group).map((ex) => {
+        const [first, ...others] = [ex].flat();
+        const [name, reps] = first.split(' | ');
         const row = document.createElement('div');
-        row.textContent = name;
+        row.className = 'exercise';
+        const label = document.createElement('span');
+        label.textContent = name;
         if (alts && others.length) {
           const or = document.createElement('small');
           or.textContent = `or ${others.join(', ').toLowerCase()}`;
-          row.append(or);
+          label.append(or);
+        }
+        row.append(label);
+        if (reps) {
+          const count = document.createElement('b');
+          count.textContent = reps;
+          row.append(count);
         }
         return row;
       }));
+      if (sets) {
+        const count = document.createElement('div');
+        count.className = 'sets';
+        const unit = document.createElement('small');
+        unit.textContent = sets === 1 ? 'set' : 'sets';
+        count.append(sets, unit);
+        item.append(count);
+      }
+      item.append(pair);
       return item;
     }),
   );

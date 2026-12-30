@@ -142,9 +142,14 @@ body.still-held * { user-select: none !important; -webkit-user-select: none !imp
 #workout-days .alts { margin-left: auto; }
 #workout button[aria-pressed='true'] { background: #000; color: #fff; }
 #workout-list { list-style: none; margin: 0; padding: 0; font: 22px/1.4 Literata, Georgia, serif; }
-#workout-list li { padding: 4px 8px; }
+#workout-list li { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
 #workout-list li:nth-child(even) { background: #d4d4d4; }
-#workout-list div { padding: 6px 0; }
+#workout-list .sets { flex: none; width: 40px; text-align: center; font-size: 28px; font-weight: 700; line-height: 1.1; }
+#workout-list .sets small { font-size: 14px; font-weight: 400; }
+#workout-list .pair { flex: 1; min-width: 0; }
+#workout-list .exercise { display: flex; align-items: baseline; gap: 12px; padding: 6px 0; }
+#workout-list .exercise span { flex: 1; min-width: 0; }
+#workout-list b { font-size: 18px; white-space: nowrap; }
 #workout-list small { display: block; font-size: 17px; }
 
 /* Text on the left, Replace and Delete on the right; the time (if shown) sits above the text.
