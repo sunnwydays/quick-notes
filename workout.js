@@ -17,6 +17,14 @@ const WORKOUTS = {
       [['Dips', 'Tricep extensions'], DB_ROWS],
       ['Lateral raises'],
     ],
+    Home: [
+      ['Warm-up: 5 min'],
+      ['Tuck planche: 3-4 × 6-10 s', 'Tuck front lever: 3-4 × 6-10 s'],
+      ['Pull-ups: 3 × 5-8', 'Ring dips: 3 × 5-8'],
+      [['Archer rows: 2 × 6-12', 'Machine rows'], ['Pike push-ups: 2 × 6-12', 'Chest press']],
+      ['Chest flies: 2 × 12-15', 'Lateral raises: 2 × 12-15'],
+      ['Optional ring curls: 1-2 × 8-15', 'Optional ring tricep extensions: 1-2 × 8-15'],
+    ],
   },
   Legs: {
     A: [
