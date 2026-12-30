@@ -164,12 +164,14 @@ function renderWorkout() {
 
 // Copying from the list writes a line for each exercise the selection overlaps, with a blank
 // line between groups, rather than the screen's pieces each on a line of their own.
-$('workout-list').addEventListener('copy', (e) => {
-  if (getSelection().isCollapsed) return;
+// It listens on the page so a selection can start outside the list, as Ctrl+A does.
+document.addEventListener('copy', (e) => {
+  if ($('workout').hidden || getSelection().isCollapsed) return;
+  const list = $('workout-list');
   const range = getSelection().getRangeAt(0);
   // The text actually selected: a selection that only touches an edge picks up nothing there.
   const picked = [];
-  const walker = document.createTreeWalker(e.currentTarget, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (!range.intersectsNode(node)) continue;
@@ -181,7 +183,7 @@ $('workout-list').addEventListener('copy', (e) => {
   }
   // A word or two from inside one name copies as it is.
   if (picked.length === 1 && picked[0].text !== picked[0].node.data.trim()) return;
-  const groups = [...e.currentTarget.children].map((li) => [...li.querySelectorAll('.exercise')]
+  const groups = [...list.children].map((li) => [...li.querySelectorAll('.exercise')]
     .filter((row) => picked.some(({ node }) => row.contains(node)))
     .map((row) => row.dataset.copy)
     .join('\n')).filter(Boolean);
@@ -189,4 +191,4 @@ $('workout-list').addEventListener('copy', (e) => {
   e.clipboardData.setData('text/plain', groups.join('\n\n'));
   e.preventDefault();
   e.stopPropagation(); // or the page-wide handler (entries.js) would overwrite it
-});
+}, true);
