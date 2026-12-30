@@ -115,7 +115,10 @@ function renderWorkout() {
       const sets = typeof group[0] === 'number' ? group[0] : 0;
       const pair = document.createElement('div');
       pair.className = 'pair';
-      pair.append(...(sets ? group.slice(1) : group).map((ex) => {
+      const exercises = sets ? group.slice(1) : group;
+      // A lone timed exercise, like a 10 min walk, shows its minutes where the set count goes.
+      const mins = !sets && exercises.length === 1 && /^(\d+) min$/.exec([exercises[0]].flat()[0].split(' | ')[1]);
+      pair.append(...exercises.map((ex) => {
         const [first, ...others] = [ex].flat();
         const [name, reps] = first.split(' | ');
         const row = document.createElement('div');
@@ -128,19 +131,19 @@ function renderWorkout() {
           label.append(or);
         }
         row.append(label);
-        if (reps) {
+        if (reps && !mins) {
           const count = document.createElement('b');
           count.textContent = reps;
           row.append(count);
         }
         return row;
       }));
-      if (sets) {
+      if (sets || mins) {
         const count = document.createElement('div');
         count.className = 'sets';
         const unit = document.createElement('small');
-        unit.textContent = sets === 1 ? 'set' : 'sets';
-        count.append(sets, unit);
+        unit.textContent = mins ? 'min' : sets === 1 ? 'set' : 'sets';
+        count.append(mins ? mins[1] : sets, unit);
         item.append(count);
       }
       item.append(pair);
