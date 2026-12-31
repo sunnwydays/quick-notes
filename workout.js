@@ -49,10 +49,10 @@ const WORKOUTS = {
     ],
     Home: [
       [4, 'Leg extension iso holds | 45 s/side'],
-      [2, 'Banded step-downs | 10/side'],
+      [2, 'Banded step-downs | 9/side'],
       [3, 'Bulgarian split squats | 8-12/side'],
-      [3, 'Single-leg RDLs | 8-12/side'],
-      [3, 'Single-leg hamstring bridge | 10-15/side', 'Single-leg calf raise | 10-15/side'],
+      [3, 'Ring hamstring curls | 8-12'],
+      [2, 'Single-leg hamstring bridge | 10-15/side', 'Single-leg calf raise | 10-15/side'],
       [2, 'Copenhagen planks | 15-30 s/side', 'Side plank | 15-30 s/side'],
     ],
   },
