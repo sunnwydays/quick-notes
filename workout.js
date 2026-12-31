@@ -58,11 +58,9 @@ const WORKOUTS = {
   },
   Physio: {
     '': [
-      ['Backward uphill treadmill walk | 10 min'],
-      [3, 'Banded internal knee rotation single-leg step-down | 10/side', 'Side plank | 10 s/side | 5 holds, then 3, then 1'],
-      [3, 'Single-leg Spanish squats | 30-45 s/side', 'Bird dog | 10 s/side | 5 holds, then 3, then 1'],
-      [4, 'Leg extension iso holds | 45 s/side'],
-      [3, 'McGill curl-up | 10 s | 5 holds, then 3, then 1'],
+      [4, ['Leg extension iso holds | 45 s/side', 'Single-leg Spanish squats']],
+      [3, 'Banded internal knee rotation single-leg step-down | 9/side'],
+      [3, 'Side plank | 10 s/side | 5 holds, then 3, then 1', 'Bird dog | 10 s/side | 5 holds, then 3, then 1', 'McGill curl-up | 10 s | 5 holds, then 3, then 1'],
     ],
   },
   Sprint: {
