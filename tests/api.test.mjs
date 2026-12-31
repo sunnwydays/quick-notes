@@ -183,6 +183,33 @@ test('the schedule is read on Toronto days', async () => {
   await assert.rejects(getSchedule({ db, query: { date: '2026-02-30' } }), { status: 400 });
 });
 
+test('the schedule exposes stable Stride workout booking IDs without altering ordinary blocks', async () => {
+  const weekValue = {
+    days: {
+      '2027-01-13': {
+        wake: '07:30',
+        blocks: [
+          { id: 'b1', text: 'Easy run 4 km', duration: 35, shelf: false, pinned: '10:00', training: { id: 'stride-r1', sport: 'Run', km: 4 } },
+          { id: 'b2', text: 'Upper workout', duration: 45, shelf: true, training: { id: 'stride-u1', sport: 'Strength', km: 0 } },
+        ],
+      },
+    },
+  };
+  const db = fakeDb([
+    note('s1', 'Schedule', 'Wed 13 Jan 2027\nTo do · Upper workout\n9:00-9:50 Study 345\n10:00-10:35 Easy run 4 km'),
+    note('p1', 'Plan week', JSON.stringify({ key: '2027-W02', value: weekValue })),
+  ]);
+  const { days, workouts } = await getSchedule({ db, query: { date: '2027-01-11', days: '7' } });
+  const wed = days.find((d) => d.date === '2027-01-13');
+  assert.equal(wed.blocks[0].workoutId, undefined);
+  assert.equal(wed.blocks[1].workoutId, 'stride-r1');
+  assert.deepEqual(wed.blocks[1].training, { id: 'stride-r1', sport: 'Run', km: 4 });
+  assert.deepEqual(workouts, [
+    { workoutId: 'stride-r1', date: '2027-01-13', start: 600, end: 635, shelf: false, title: 'Easy run 4 km', sport: 'Run', km: 4 },
+    { workoutId: 'stride-u1', date: '2027-01-13', start: null, end: null, shelf: true, title: 'Upper workout', sport: 'Strength', km: 0 },
+  ]);
+});
+
 test('a tick can be taken back once, as a copy', async () => {
   const db = fakeDb([note('a', 'Buy', '- creatine'), note('b', 'Buy', '- oats')]);
   await completeNotes({ db, body: { ids: ['a'] } });

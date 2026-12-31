@@ -347,34 +347,99 @@ async function getSchedule({ query, db }) {
     }
     first = keyDate(date);
   }
-  const entries = (await db.entries([SCHEDULE])).sort(newestFirst).map((e) => ({ e, key: scheduleDay(e) }));
+  const rows = await db.entries([SCHEDULE, PLAN_WEEK]);
+  useEntries(rows);
+  const planDaysByDate = new Map();
+  // Walk week notes newest-first per week key (plannerNotes already keeps newest per key).
+  const weekNotes = [...plannerNotes(PLAN_WEEK).values()]
+    .sort((a, b) => b.entry.createdAt.localeCompare(a.entry.createdAt));
+  for (const { value } of weekNotes) {
+    for (const [dateKey, day] of Object.entries(value.days || {})) {
+      if (!planDaysByDate.has(dateKey) && Array.isArray(day?.blocks)) {
+        planDaysByDate.set(dateKey, day);
+      }
+    }
+  }
+  const entries = rows.filter((e) => e.category === SCHEDULE).sort(newestFirst).map((e) => ({ e, key: scheduleDay(e) }));
   const clean = (line) => bare(line).replace(/\u2060/g, '');
+  const workouts = [];
+  const daysOut = Array.from({ length: days }, (_, i) => {
+    const key = dayKey(addDays(first, i));
+    const entry = entries.find((x) => x.key === key)?.e;
+    const plan = entry ? parseSchedule(entry.text) : { intro: [], blocks: [] };
+    const planDay = planDaysByDate.get(key);
+    const timedTraining = [];
+    if (planDay) {
+      let laid;
+      try {
+        laid = layoutDay(planDay).blocks;
+      } catch {
+        laid = [];
+      }
+      for (const b of laid) {
+        if (!b.training?.id || b.shelf) continue;
+        timedTraining.push(b);
+        workouts.push({
+          workoutId: b.training.id,
+          date: key,
+          start: b.start,
+          end: b.until,
+          shelf: false,
+          title: clean(b.text || ''),
+          sport: b.training.sport,
+          km: b.training.km ?? 0,
+        });
+      }
+      for (const b of planDay.blocks) {
+        if (!b.training?.id || !b.shelf) continue;
+        workouts.push({
+          workoutId: b.training.id,
+          date: key,
+          start: null,
+          end: null,
+          shelf: true,
+          title: clean(b.text || ''),
+          sport: b.training.sport,
+          km: b.training.km ?? 0,
+        });
+      }
+    }
+    return {
+      date: key,
+      heading: datedScheduleHeading(key),
+      // Untimed items. The planner writes them as "To do · name".
+      shelf: plan.intro.map((line) => clean(line).replace(/^To do · /, '')),
+      blocks: plan.blocks.map((b) => {
+        const { title, done, first: start, next } = blockParts(b.lines);
+        const cleanTitle = clean(title);
+        const match = timedTraining.find((t) => t.start === b.start && t.until === b.until)
+          || timedTraining.find((t) => t.start === b.start && clean(t.text || '').toLowerCase() === cleanTitle.toLowerCase());
+        const out = {
+          start: b.start,
+          end: b.until,
+          startTime: clock(b.start),
+          endTime: clock(b.until),
+          title: cleanTitle,
+          first: clean(start),
+          done: clean(done),
+          next: next.map(clean),
+        };
+        if (match) {
+          out.workoutId = match.training.id;
+          out.training = {
+            id: match.training.id,
+            sport: match.training.sport,
+            km: match.training.km ?? 0,
+          };
+        }
+        return out;
+      }),
+    };
+  });
   return {
     timezone: process.env.TZ,
-    days: Array.from({ length: days }, (_, i) => {
-      const key = dayKey(addDays(first, i));
-      const entry = entries.find((x) => x.key === key)?.e;
-      const plan = entry ? parseSchedule(entry.text) : { intro: [], blocks: [] };
-      return {
-        date: key,
-        heading: datedScheduleHeading(key),
-        // Untimed items. The planner writes them as "To do · name".
-        shelf: plan.intro.map((line) => clean(line).replace(/^To do · /, '')),
-        blocks: plan.blocks.map((b) => {
-          const { title, done, first: start, next } = blockParts(b.lines);
-          return {
-            start: b.start,
-            end: b.until,
-            startTime: clock(b.start),
-            endTime: clock(b.until),
-            title: clean(title),
-            first: clean(start),
-            done: clean(done),
-            next: next.map(clean),
-          };
-        }),
-      };
-    }),
+    days: daysOut,
+    workouts,
   };
 }
 
