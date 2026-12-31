@@ -48,7 +48,7 @@ const WORKOUTS = {
       [2, 'Copenhagen planks | 15-30 s/side', 'Pallof press / Woodchops | 8-12/side'],
     ],
     Home: [
-      [4, 'Leg extension iso holds | 45 s'],
+      [4, 'Leg extension iso holds | 45 s/side'],
       [2, 'Banded step-downs | 10/side'],
       [3, 'Bulgarian split squats | 8-12/side'],
       [3, 'Single-leg RDLs | 8-12/side'],
@@ -61,7 +61,7 @@ const WORKOUTS = {
       ['Backward uphill treadmill walk | 10 min'],
       [3, 'Banded internal knee rotation single-leg step-down | 10/side', 'Side plank | 10 s/side | 5 holds, then 3, then 1'],
       [3, 'Single-leg Spanish squats | 30-45 s/side', 'Bird dog | 10 s/side | 5 holds, then 3, then 1'],
-      [4, 'Leg extension iso holds | 45 s'],
+      [4, 'Leg extension iso holds | 45 s/side'],
       [3, 'McGill curl-up | 10 s | 5 holds, then 3, then 1'],
     ],
   },
