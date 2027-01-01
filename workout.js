@@ -61,9 +61,9 @@ const WORKOUTS = {
       [2, 'Banded step-downs | 10/side'],
       [3, 'Squats | 5-6'],
       [3, 'Incline dumbbell bench press | 6-10', PULL_UPS],
-      [2, '45° back extensions | 8-12 | hinge at the hips', 'Shoulder raise | 12-15'],
-      [2, 'Nordic curls | 4-6', DB_ROWS],
+      [2, '45° back extensions | 8-12 | hinge at the hips', 'Dumbbell shoulder raises | 12-15 | both arms at once'],
       [2, 'Leg extension iso holds | 45 s/side'],
+      [2, 'Chest-supported DB rows | 8-12 | optional', 'Chest flies | 10-15 | optional'],
     ],
   },
   Physio: {
