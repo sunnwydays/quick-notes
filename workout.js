@@ -34,9 +34,9 @@ const WORKOUTS = {
     A: [
       [2, 'Banded step-downs | 10/side'],
       [3, 'Squats | 5-6'],
-      [3, 'RDLs | 6-8'],
-      [3, 'Hack squats | 6-8', 'Calf raise | 8-12'],
-      [2, 'Leg curl | 8-10', 'Tib raise | 15-20'],
+      [3, '45° back extensions | 8-12 | hinge at the hips'],
+      [3, 'Hack squats | 6-8', 'Seated calf raise | 8-12'],
+      [2, 'Nordic curls | 4-6', 'Tib raise | 15-20'],
       [2, 'Copenhagen planks | 15-30 s/side', 'Pallof press / Woodchops | 8-12/side'],
     ],
     B: [
