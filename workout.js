@@ -4,19 +4,19 @@
 // exercises in one group can be done as a pair. A group can start with a number,
 // its sets. An exercise is its name, or [name, ...alternatives], and the name can
 // end in its reps, then a note: 'Dips | 6-10 | slow on the way down'.
-const PULL_UPS = ['Weighted pull-ups | 5-8', 'One-arm assisted pull-ups'];
-const DB_ROWS = ['Chest-supported DB rows | 8-12', 'One-arm machine pulls', 'Bicep curls'];
+const PULL_UPS = ['Weighted pull-ups | 5-8 | rest 90 s', 'One-arm assisted pull-ups'];
+const DB_ROWS = ['Chest-supported DB rows | 8-12 | rest 75 s', 'One-arm machine pulls', 'Bicep curls'];
 const WORKOUTS = {
   Upper: {
     A: [
-      [3, 'Incline dumbbell bench press | 6-10', PULL_UPS],
-      [3, ['Chest flies | 10-15', 'Tricep extensions'], DB_ROWS],
-      [3, 'Shoulder raise | 12-15'],
+      [3, 'Incline dumbbell bench press | 6-10 | rest 90 s', PULL_UPS],
+      [3, ['Machine chest flies | 10-15 | rest 75 s', 'Tricep extensions'], DB_ROWS],
+      [3, 'Dumbbell lateral raises | 12-15 | rest 60 s'],
     ],
     B: [
-      [3, 'Bench press | 5-8', PULL_UPS],
-      [3, ['Dips | 6-10', 'Tricep extensions'], DB_ROWS],
-      [3, 'Lateral raises | 12-15'],
+      [3, 'Bench press | 5-8 | rest 90 s', PULL_UPS],
+      [3, ['Weighted dips | 5-8 | rest 75 s', 'Tricep extensions'], DB_ROWS],
+      [3, 'Dumbbell lateral raises | 12-15 | rest 60 s'],
     ],
     Home: [
       [3, 'Tuck planche | 6-10 s', 'Tuck front lever | 6-10 s'],
@@ -58,12 +58,12 @@ const WORKOUTS = {
   },
   Full: {
     '': [
-      [2, 'Banded step-downs | 10/side'],
-      [3, 'Squats | 5-6'],
-      [3, 'Incline dumbbell bench press | 6-10', PULL_UPS],
-      [2, '45° back extensions | 8-12 | hinge at the hips', 'Dumbbell shoulder raises | 12-15 | both arms at once'],
-      [2, 'Leg extension iso holds | 45 s/side'],
-      [2, 'Chest-supported DB rows | 8-12 | optional', 'Chest flies | 10-15 | optional'],
+      [2, 'Banded step-downs | 10/side | rest 30 s'],
+      [3, 'Squats | 5-6 | rest 3 min'],
+      [3, 'Incline dumbbell bench press | 6-10 | rest 90 s', PULL_UPS],
+      [2, 'Chest-supported DB rows | 8-12 | rest 60 s', 'Weighted dips | 5-8 | rest 90 s'],
+      [2, '45° back extensions | 8-12 | hinge at the hips, rest 60 s', 'Dumbbell lateral raises | 12-15 | both arms, rest 60 s'],
+      [2, 'Leg extension iso holds | 45 s/side | switch in 15 s, rest 30 s after both'],
     ],
   },
   Physio: {
