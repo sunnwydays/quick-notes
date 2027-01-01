@@ -56,6 +56,16 @@ const WORKOUTS = {
       [2, 'Copenhagen planks | 15-30 s/side', 'Side plank | 15-30 s/side'],
     ],
   },
+  Full: {
+    '': [
+      [2, 'Banded step-downs | 10/side'],
+      [3, 'Squats | 5-6'],
+      [3, 'Incline dumbbell bench press | 6-10', PULL_UPS],
+      [2, '45° back extensions | 8-12 | hinge at the hips', 'Shoulder raise | 12-15'],
+      [2, 'Nordic curls | 4-6', DB_ROWS],
+      [2, 'Leg extension iso holds | 45 s/side'],
+    ],
+  },
   Physio: {
     '': [
       [4, ['Leg extension iso holds | 45 s/side', 'Single-leg Spanish squats']],
